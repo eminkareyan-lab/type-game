@@ -23,24 +23,25 @@ export default function ShooterArena({
     onTickEnemies,
 }) {
     const canvasRef = useRef(null);
+    const bulletsRef = useRef([]);
     const particlesRef = useRef([]);
-    const beamsRef = useRef([]);
-    const shockwavesRef = useRef([]);
-    const empWavesRef = useRef([]);
+    const ringsRef = useRef([]);
+    const dropsRef = useRef([]);
     const starsRef = useRef([]);
     const prevWordsRef = useRef([]);
+    const prevEmpRef = useRef(empCharges);
     const shakeRef = useRef(0);
+    const shipXRef = useRef(0.5);
     const recoilRef = useRef(0);
-    const shipAngleRef = useRef(-Math.PI / 2);
 
     useEffect(() => {
         if (starsRef.current.length === 0) {
-            starsRef.current = Array.from({ length: 75 }, () => ({
+            starsRef.current = Array.from({ length: 95 }, () => ({
                 x: Math.random(),
                 y: Math.random(),
-                r: 0.6 + Math.random() * 1.7,
-                speed: 0.08 + Math.random() * 0.26,
-                alpha: 0.25 + Math.random() * 0.7,
+                r: 0.6 + Math.random() * 1.9,
+                speed: 0.1 + Math.random() * 0.34,
+                alpha: 0.25 + Math.random() * 0.75,
             }));
         }
     }, []);
@@ -52,6 +53,20 @@ export default function ShooterArena({
         return () => clearInterval(id);
     }, [gameOver, onTickEnemies]);
 
+    // Երբ նոր EMP (S) բոնուս է տրվում՝ իջնող S նշան գցենք
+    useEffect(() => {
+        if (empCharges > prevEmpRef.current) {
+            dropsRef.current.push({
+                x: 0.2 + Math.random() * 0.6,
+                y: 0.16,
+                vy: 0.0022,
+                life: 1,
+            });
+        }
+        prevEmpRef.current = empCharges;
+    }, [empCharges]);
+
+    // Պայթյունի օղակներ ու կայծեր
     useEffect(() => {
         const prev = prevWordsRef.current;
         const destroyed = prev.filter((p) => !words.some((w) => w.id === p.id) && p.y < 86);
@@ -59,20 +74,20 @@ export default function ShooterArena({
         destroyed.forEach((d) => {
             const px = d.x / 100;
             const py = d.y / 100;
-            shockwavesRef.current.push({ x: px, y: py, radius: 6, maxRadius: 68, alpha: 0.95 });
+            ringsRef.current.push({ x: px, y: py, r: 8, maxR: 78, alpha: 1 });
 
-            for (let i = 0; i < 24; i++) {
-                const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.35;
-                const speed = 1.6 + Math.random() * 4.8;
+            for (let i = 0; i < 28; i++) {
+                const a = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.3;
+                const sp = 1.6 + Math.random() * 5.2;
                 particlesRef.current.push({
                     x: px,
                     y: py,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
+                    vx: Math.cos(a) * sp,
+                    vy: Math.sin(a) * sp,
                     life: 1,
-                    decay: 0.024 + Math.random() * 0.022,
-                    color: i % 3 === 0 ? "#fde047" : i % 3 === 1 ? "#fb923c" : "#34d399",
-                    size: 2 + Math.random() * 3,
+                    decay: 0.022 + Math.random() * 0.02,
+                    color: i % 3 === 0 ? "#fde047" : i % 3 === 1 ? "#38bdf8" : "#fb923c",
+                    size: 2 + Math.random() * 3.2,
                 });
             }
         });
@@ -80,45 +95,40 @@ export default function ShooterArena({
         prevWordsRef.current = words;
     }, [words]);
 
+    // Զուգահեռ կապույտ պլազմային կրակոցներ դեպի թիրախը
     useEffect(() => {
         if (!hitSignal || gameOver) return;
         const targetWord =
             words.find((w) => w.id === hitSignal.wordId) || words.find((w) => w.id === activeWordId);
         if (!targetWord) return;
 
-        recoilRef.current = 9;
-        beamsRef.current.push({
-            x: targetWord.x / 100,
-            y: targetWord.y / 100,
-            life: 1,
-            color: hitSignal.destroyed ? "#34d399" : "#fde047",
-            width: hitSignal.destroyed ? 4.2 : 2.3,
-        });
+        recoilRef.current = 8;
+        const tx = targetWord.x / 100;
+        const ty = targetWord.y / 100;
+        const sx = shipXRef.current;
+        const sy = 0.87;
 
-        for (let i = 0; i < 8; i++) {
-            const a = Math.random() * Math.PI * 2;
-            const sp = 1 + Math.random() * 2.6;
-            particlesRef.current.push({
-                x: targetWord.x / 100,
-                y: targetWord.y / 100,
-                vx: Math.cos(a) * sp,
-                vy: Math.sin(a) * sp,
-                life: 0.9,
-                decay: 0.045,
-                color: "#fef08a",
-                size: 1.8 + Math.random() * 1.6,
+        const offsets = hitSignal.destroyed ? [-0.032, 0, 0.032] : [-0.018, 0.018];
+        offsets.forEach((off) => {
+            bulletsRef.current.push({
+                sx: sx + off,
+                sy,
+                tx: tx + off * 0.45,
+                ty,
+                t: 0,
+                speed: 0.14,
             });
-        }
+        });
     }, [hitSignal, activeWordId, words, gameOver]);
 
     useEffect(() => {
         if (!shakeSignal) return;
-        shakeRef.current = 12;
+        shakeRef.current = 13;
     }, [shakeSignal]);
 
     useEffect(() => {
         if (!empSignal) return;
-        empWavesRef.current.push({ radius: 14, alpha: 0.95 });
+        ringsRef.current.push({ x: shipXRef.current, y: 0.86, r: 16, maxR: 420, alpha: 0.95 });
     }, [empSignal]);
 
     useEffect(() => {
@@ -133,108 +143,234 @@ export default function ShooterArena({
         if (!canvas) return;
         const ctx = canvas.getContext("2d");
 
+        const drawEnemyShip = (x, y, locked) => {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.shadowColor = locked ? "#facc15" : "#a855f7";
+            ctx.shadowBlur = locked ? 18 : 10;
+
+            // Թևեր
+            ctx.fillStyle = locked ? "#f59e0b" : "#7e22ce";
+            ctx.beginPath();
+            ctx.moveTo(0, 14);
+            ctx.lineTo(22, -4);
+            ctx.lineTo(14, -15);
+            ctx.lineTo(0, -7);
+            ctx.lineTo(-14, -15);
+            ctx.lineTo(-22, -4);
+            ctx.closePath();
+            ctx.fill();
+
+            // Կորպուս
+            ctx.fillStyle = locked ? "#fef08a" : "#c084fc";
+            ctx.beginPath();
+            ctx.ellipse(0, -2, 8, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Կանաչ/ոսկեգույն աչքեր
+            ctx.fillStyle = "#4ade80";
+            ctx.beginPath();
+            ctx.arc(-9, 2, 2.6, 0, Math.PI * 2);
+            ctx.arc(9, 2, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        };
+
+        const drawPlayerFighter = (x, y, recoil) => {
+            ctx.save();
+            ctx.translate(x, y + recoil);
+
+            // Կրակային շիթեր
+            const flame = 12 + Math.sin(performance.now() * 0.035) * 5;
+            const fGrad = ctx.createLinearGradient(0, 16, 0, 16 + flame);
+            fGrad.addColorStop(0, isFrozen ? "#7dd3fc" : "#fb923c");
+            fGrad.addColorStop(1, "transparent");
+            ctx.fillStyle = fGrad;
+            ctx.beginPath();
+            ctx.moveTo(-7, 15);
+            ctx.lineTo(-4, 15 + flame);
+            ctx.lineTo(-1, 15);
+            ctx.moveTo(1, 15);
+            ctx.lineTo(4, 15 + flame);
+            ctx.lineTo(7, 15);
+            ctx.fill();
+
+            // Կողային փոքր դրոններ
+            ctx.fillStyle = "#1e293b";
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 1.5;
+            [-28, 28].forEach((dx) => {
+                ctx.beginPath();
+                ctx.roundRect(dx - 5, 2, 10, 14, 3);
+                ctx.fill();
+                ctx.stroke();
+            });
+
+            // Գլխավոր կործանիչ (նկարի կապույտ-ոսկեգույն ուրվագիծը)
+            ctx.shadowColor = isFrozen ? "#38bdf8" : "#0ea5e9";
+            ctx.shadowBlur = 18;
+            ctx.fillStyle = "#0284c7";
+            ctx.beginPath();
+            ctx.moveTo(0, -24);
+            ctx.lineTo(11, -4);
+            ctx.lineTo(31, 9);
+            ctx.lineTo(26, 16);
+            ctx.lineTo(9, 12);
+            ctx.lineTo(0, 19);
+            ctx.lineTo(-9, 12);
+            ctx.lineTo(-26, 16);
+            ctx.lineTo(-31, 9);
+            ctx.lineTo(-11, -4);
+            ctx.closePath();
+            ctx.fill();
+
+            // Ոսկեգույն շեշտեր
+            ctx.fillStyle = "#facc15";
+            ctx.beginPath();
+            ctx.moveTo(0, -20);
+            ctx.lineTo(4, -5);
+            ctx.lineTo(-4, -5);
+            ctx.closePath();
+            ctx.fill();
+
+            // Խցիկ
+            ctx.fillStyle = "#bae6fd";
+            ctx.beginPath();
+            ctx.ellipse(0, 2, 4.5, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        };
+
         const render = () => {
             const rect = canvas.getBoundingClientRect();
             const dpr = window.devicePixelRatio || 1;
-            const w = Math.max(1, Math.floor(rect.width * dpr));
-            const h = Math.max(1, Math.floor(rect.height * dpr));
-            if (canvas.width !== w || canvas.height !== h) {
-                canvas.width = w;
-                canvas.height = h;
+            const cw = rect.width;
+            const ch = rect.height;
+            const bw = Math.max(1, Math.floor(cw * dpr));
+            const bh = Math.max(1, Math.floor(ch * dpr));
+            if (canvas.width !== bw || canvas.height !== bh) {
+                canvas.width = bw;
+                canvas.height = bh;
             }
 
             ctx.save();
             ctx.scale(dpr, dpr);
-            const cw = rect.width;
-            const ch = rect.height;
 
             if (shakeRef.current > 0.2) {
-                const dx = (Math.random() - 0.5) * shakeRef.current;
-                const dy = (Math.random() - 0.5) * shakeRef.current;
-                ctx.translate(dx, dy);
+                ctx.translate((Math.random() - 0.5) * shakeRef.current, (Math.random() - 0.5) * shakeRef.current);
                 shakeRef.current *= 0.84;
             } else {
                 shakeRef.current = 0;
             }
 
-            const bg = ctx.createRadialGradient(cw * 0.5, ch, 20, cw * 0.5, ch * 0.45, ch);
-            bg.addColorStop(0, isFrozen ? "rgba(56, 189, 248, 0.22)" : "rgba(251, 191, 36, 0.14)");
-            bg.addColorStop(0.45, "rgba(15, 23, 42, 0.65)");
-            bg.addColorStop(1, "rgba(4, 7, 15, 0.96)");
+            // Մանուշակագույն նեբուլայի ֆոն
+            const bg = ctx.createLinearGradient(0, 0, 0, ch);
+            bg.addColorStop(0, "#120726");
+            bg.addColorStop(0.45, "#240b42");
+            bg.addColorStop(1, "#090617");
             ctx.fillStyle = bg;
             ctx.fillRect(0, 0, cw, ch);
 
+            const neb1 = ctx.createRadialGradient(cw * 0.28, ch * 0.36, 10, cw * 0.28, ch * 0.36, cw * 0.45);
+            neb1.addColorStop(0, isFrozen ? "rgba(56, 189, 248, 0.25)" : "rgba(168, 85, 247, 0.28)");
+            neb1.addColorStop(1, "transparent");
+            ctx.fillStyle = neb1;
+            ctx.fillRect(0, 0, cw, ch);
+
+            const neb2 = ctx.createRadialGradient(cw * 0.78, ch * 0.65, 10, cw * 0.78, ch * 0.65, cw * 0.4);
+            neb2.addColorStop(0, "rgba(59, 130, 246, 0.2)");
+            neb2.addColorStop(1, "transparent");
+            ctx.fillStyle = neb2;
+            ctx.fillRect(0, 0, cw, ch);
+
+            // Աստղեր
             for (const s of starsRef.current) {
-                const factor = gameOver ? 0.25 : isFrozen ? 0.2 : 1;
-                s.y += (s.speed * factor) / 120;
+                const factor = gameOver ? 0.2 : isFrozen ? 0.15 : 1;
+                s.y += (s.speed * factor) / 110;
                 if (s.y > 1) {
                     s.y = 0;
                     s.x = Math.random();
                 }
                 ctx.globalAlpha = s.alpha;
-                ctx.fillStyle = isFrozen ? "#bae6fd" : "#e2e8f0";
+                ctx.fillStyle = "#f8fafc";
                 ctx.beginPath();
                 ctx.arc(s.x * cw, s.y * ch, s.r, 0, Math.PI * 2);
                 ctx.fill();
             }
             ctx.globalAlpha = 1;
 
-            const shipX = cw * 0.5;
-            const shipY = ch - 34;
-            const locked = words.find((item) => item.id === activeWordId);
-            const aimX = locked ? (locked.x / 100) * cw : shipX;
-            const aimY = locked ? (locked.y / 100) * ch : 0;
-            const desiredAngle = Math.atan2(aimY - shipY, aimX - shipX);
-            shipAngleRef.current += (desiredAngle - shipAngleRef.current) * 0.22;
+            // Թշնամի նավերի խորհրդանիշները բառերի վերևում
+            words.forEach((w) => {
+                drawEnemyShip((w.x / 100) * cw, (w.y / 100) * ch - 24, w.id === activeWordId);
+            });
 
-            empWavesRef.current = empWavesRef.current.filter((ew) => ew.alpha > 0.02);
-            for (const ew of empWavesRef.current) {
-                ctx.save();
-                ctx.globalAlpha = ew.alpha;
-                ctx.strokeStyle = "#38bdf8";
-                ctx.lineWidth = 4;
-                ctx.shadowColor = "#7dd3fc";
-                ctx.shadowBlur = 22;
-                ctx.beginPath();
-                ctx.arc(shipX, shipY, ew.radius, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.restore();
-                ew.radius += Math.max(8, (Math.max(cw, ch) - ew.radius) * 0.09);
-                ew.alpha *= 0.94;
-            }
+            // Նավի սահում դեպի թիրախի x-ը
+            const locked = words.find((w) => w.id === activeWordId);
+            const desiredX = locked ? Math.min(0.88, Math.max(0.12, locked.x / 100)) : 0.5;
+            shipXRef.current += (desiredX - shipXRef.current) * 0.16;
 
-            beamsRef.current = beamsRef.current.filter((b) => b.life > 0.04);
-            for (const b of beamsRef.current) {
-                const tx = b.x * cw;
-                const ty = b.y * ch;
+            // Զուգահեռ կապույտ պլազմային արկեր
+            bulletsRef.current = bulletsRef.current.filter((b) => b.t < 1);
+            for (const b of bulletsRef.current) {
+                b.t = Math.min(1, b.t + b.speed);
+                const bx = (b.sx + (b.tx - b.sx) * b.t) * cw;
+                const by = (b.sy + (b.ty - b.sy) * b.t) * ch;
                 ctx.save();
-                ctx.globalAlpha = b.life;
-                ctx.strokeStyle = b.color;
-                ctx.lineWidth = b.width * b.life + 0.8;
-                ctx.shadowColor = b.color;
+                ctx.fillStyle = "#38bdf8";
+                ctx.shadowColor = "#60a5fa";
                 ctx.shadowBlur = 14;
                 ctx.beginPath();
-                ctx.moveTo(shipX, shipY - 10);
-                ctx.lineTo(tx, ty);
-                ctx.stroke();
-                ctx.restore();
-                b.life *= 0.78;
-            }
-
-            shockwavesRef.current = shockwavesRef.current.filter((sw) => sw.alpha > 0.03);
-            for (const sw of shockwavesRef.current) {
-                ctx.save();
-                ctx.globalAlpha = sw.alpha;
-                ctx.strokeStyle = "#fde047";
-                ctx.lineWidth = 2.4;
+                ctx.roundRect(bx - 3, by - 14, 6, 26, 4);
+                ctx.fill();
+                ctx.fillStyle = "#e0f2fe";
                 ctx.beginPath();
-                ctx.arc(sw.x * cw, sw.y * ch, sw.radius, 0, Math.PI * 2);
-                ctx.stroke();
+                ctx.roundRect(bx - 1.3, by - 11, 2.6, 18, 2);
+                ctx.fill();
                 ctx.restore();
-                sw.radius += (sw.maxRadius - sw.radius) * 0.16;
-                sw.alpha *= 0.87;
             }
 
+            // Իջնող S EMP բոնուսներ
+            dropsRef.current = dropsRef.current.filter((d) => d.y < 0.94);
+            for (const d of dropsRef.current) {
+                d.y += d.vy * (isFrozen ? 0.35 : 1);
+                const dx = d.x * cw;
+                const dy = d.y * ch;
+                ctx.save();
+                ctx.translate(dx, dy);
+                ctx.fillStyle = "#f59e0b";
+                ctx.strokeStyle = "#fef08a";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, 0, 13, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = "#090d16";
+                ctx.font = "bold 14px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("S", 0, 1);
+                ctx.restore();
+            }
+
+            // Պայթյունի շրջանաձև օղակներ
+            ringsRef.current = ringsRef.current.filter((r) => r.alpha > 0.03);
+            for (const r of ringsRef.current) {
+                ctx.save();
+                ctx.globalAlpha = r.alpha;
+                ctx.strokeStyle = r.maxR > 250 ? "#38bdf8" : "#fb923c";
+                ctx.lineWidth = r.maxR > 250 ? 4.5 : 3.2;
+                ctx.shadowColor = r.maxR > 250 ? "#7dd3fc" : "#facc15";
+                ctx.shadowBlur = 20;
+                ctx.beginPath();
+                ctx.arc(r.x * cw, r.y * ch, r.r, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+                r.r += (r.maxR - r.r) * 0.14;
+                r.alpha *= 0.88;
+            }
+
+            // Կայծեր
             particlesRef.current = particlesRef.current.filter((p) => p.life > 0.03);
             for (const p of particlesRef.current) {
                 p.x += (p.vx * 1.4) / cw;
@@ -243,48 +379,14 @@ export default function ShooterArena({
                 ctx.save();
                 ctx.globalAlpha = Math.max(0, p.life);
                 ctx.fillStyle = p.color;
-                ctx.shadowColor = p.color;
-                ctx.shadowBlur = 8;
                 ctx.beginPath();
                 ctx.arc(p.x * cw, p.y * ch, p.size * p.life, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.restore();
             }
 
-            recoilRef.current *= 0.82;
-            const flameLen = 12 + Math.sin(performance.now() * 0.03) * 5;
-            ctx.save();
-            ctx.translate(shipX, shipY + recoilRef.current * 0.4);
-            ctx.rotate(shipAngleRef.current + Math.PI / 2);
-
-            const grad = ctx.createLinearGradient(0, 12, 0, 12 + flameLen);
-            grad.addColorStop(0, isFrozen ? "#7dd3fc" : "#fef08a");
-            grad.addColorStop(0.5, isFrozen ? "#0284c7" : "#f97316");
-            grad.addColorStop(1, "transparent");
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.moveTo(-6, 12);
-            ctx.lineTo(0, 12 + flameLen);
-            ctx.lineTo(6, 12);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = "#f8fafc";
-            ctx.shadowColor = isFrozen ? "#38bdf8" : "#fbbf24";
-            ctx.shadowBlur = 16;
-            ctx.beginPath();
-            ctx.moveTo(0, -18);
-            ctx.lineTo(14, 13);
-            ctx.lineTo(0, 7);
-            ctx.lineTo(-14, 13);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = isFrozen ? "#38bdf8" : "#f59e0b";
-            ctx.beginPath();
-            ctx.arc(0, -2, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
+            recoilRef.current *= 0.8;
+            drawPlayerFighter(shipXRef.current * cw, ch - 42, recoilRef.current);
 
             ctx.restore();
             rafId = requestAnimationFrame(render);
@@ -304,7 +406,7 @@ export default function ShooterArena({
                 flex: 1,
                 minHeight: 0,
                 overflow: "hidden",
-                borderColor: isFrozen ? "rgba(56, 189, 248, 0.55)" : "rgba(251, 191, 36, 0.32)",
+                borderColor: isFrozen ? "rgba(56, 189, 248, 0.65)" : "rgba(168, 85, 247, 0.45)",
             }}
             onClick={() => inputRef.current?.focus()}
         >
@@ -313,6 +415,7 @@ export default function ShooterArena({
                 style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }}
             />
 
+            {/* Կարմիր սրտեր + HUD */}
             <div
                 className="mono"
                 style={{
@@ -329,11 +432,13 @@ export default function ShooterArena({
                     zIndex: 4,
                 }}
             >
-                <div style={{ display: "flex", gap: 14, pointerEvents: "none" }}>
+                <div style={{ display: "flex", gap: 12, alignItems: "center", pointerEvents: "none" }}>
+                    <span style={{ color: "#ef4444", letterSpacing: 2 }}>
+                        {"♥".repeat(Math.max(0, lives)) || "♡"}
+                    </span>
                     <span>WAVE <strong style={{ color: "#fde047" }}>{wave}</strong></span>
                     <span>SCORE <strong style={{ color: "#34d399" }}>{score}</strong></span>
                     <span>COMBO <strong style={{ color: "#fbbf24" }}>{combo}x</strong></span>
-                    <span>SHIELDS <strong style={{ color: "#fb7185" }}>{"♥".repeat(Math.max(0, lives)) || "0"}</strong></span>
                 </div>
 
                 <button
@@ -345,14 +450,15 @@ export default function ShooterArena({
                         onTriggerEmp();
                     }}
                     style={{
-                        opacity: empCharges > 0 ? 1 : 0.65,
+                        opacity: empCharges > 0 ? 1 : 0.7,
                         background: empCharges > 0 ? "linear-gradient(135deg, #38bdf8, #fde047)" : undefined,
                     }}
                 >
-                    ⚡ EMP ({empCharges}/3){isFrozen ? " · FROZEN" : ` · +1 in ${comboToNextEmp}`}
+                    S EMP ({empCharges}/3){isFrozen ? " · FROZEN" : ` · +1 in ${comboToNextEmp}`}
                 </button>
             </div>
 
+            {/* Բառերի պիտակներ */}
             {words.map((w) => {
                 const isLocked = w.id === activeWordId;
                 const donePart = w.text.slice(0, w.typedCount);
@@ -366,23 +472,22 @@ export default function ShooterArena({
                             left: `${w.x}%`,
                             top: `${w.y}%`,
                             transform: `translate(-50%, -50%) scale(${isLocked ? 1.07 : 1})`,
-                            padding: "5px 11px",
-                            borderRadius: 10,
-                            fontSize: 15,
+                            padding: "4px 10px",
+                            borderRadius: 9,
+                            fontSize: 14,
                             fontWeight: 700,
-                            background: isLocked ? "rgba(251, 191, 36, 0.22)" : "rgba(9, 13, 24, 0.84)",
+                            background: isLocked ? "rgba(250, 204, 21, 0.24)" : "rgba(10, 8, 26, 0.85)",
                             border: isFrozen
                                 ? "1.5px solid #38bdf8"
                                 : isLocked
                                     ? "1.5px solid #fde047"
-                                    : "1px solid rgba(255,255,255,0.16)",
-                            boxShadow: isLocked ? "0 0 20px rgba(251, 191, 36, 0.55)" : "0 6px 16px rgba(0,0,0,0.4)",
+                                    : "1px solid rgba(192, 132, 252, 0.35)",
+                            boxShadow: isLocked ? "0 0 18px rgba(250, 204, 21, 0.55)" : "none",
                             zIndex: isLocked ? 5 : 3,
                             whiteSpace: "nowrap",
-                            transition: "transform 110ms ease",
+                            transition: "transform 100ms ease",
                         }}
                     >
-                        {isLocked && <span style={{ marginRight: 6, color: "#fde047" }}>⌖</span>}
                         <span style={{ color: "#34d399" }}>{donePart}</span>
                         <span style={{ color: "#f8fafc" }}>{restPart}</span>
                     </div>
@@ -403,7 +508,7 @@ export default function ShooterArena({
                     style={{
                         position: "absolute",
                         inset: 0,
-                        background: "rgba(2, 6, 23, 0.82)",
+                        background: "rgba(9, 6, 23, 0.84)",
                         backdropFilter: "blur(6px)",
                         display: "flex",
                         flexDirection: "column",
@@ -414,13 +519,13 @@ export default function ShooterArena({
                     }}
                 >
                     <div style={{ fontSize: 24, fontWeight: 700, color: "#fde047" }}>
-                        Վահանները սպառվեցին ({lang.toUpperCase()})
+                        Կործանիչը խոցվեց ({lang.toUpperCase()})
                     </div>
                     <div className="mono" style={{ fontSize: 15, color: "#e2e8f0" }}>
                         Score: <strong>{score}</strong> · Wave: <strong>{wave}</strong>
                     </div>
                     <button className="helios-btn active" onClick={onRestart}>
-                        Նոր կրակոց
+                        Նոր մարտ
                     </button>
                 </div>
             )}
