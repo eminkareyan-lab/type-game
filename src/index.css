@@ -118,3 +118,16 @@ body,
   animation: shakeErr 150ms ease-in-out;
   border-color: var(--danger) !important;
 }
+
+
+.poetry-scroll {
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
+}
+
+.poetry-scroll::-webkit-scrollbar {
+  display: none;
+}
