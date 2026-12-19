@@ -10,38 +10,32 @@ export default function TypingStage({
     onChange,
 }) {
     return (
-        <div style={{ marginTop: 16 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8, flexShrink: 0 }}>
             <div
+                className={`glass-panel mono ${errorPulse ? "err-shake" : ""}`}
                 onClick={() => inputRef.current?.focus()}
                 style={{
-                    padding: 22,
-                    borderRadius: 16,
-                    background: "#0b1020",
-                    border: errorPulse ? "1.5px solid #ef4444" : "1px solid rgba(148,163,184,0.28)",
-                    fontSize: 25,
-                    lineHeight: 1.75,
+                    padding: "15px 18px",
+                    fontSize: "clamp(17px, 2.1vw, 22px)",
+                    lineHeight: 1.6,
                     cursor: "text",
                     userSelect: "none",
-                    boxShadow: errorPulse ? "0 0 24px rgba(239,68,68,0.22)" : "none",
-                    transition: "border-color 120ms ease, box-shadow 120ms ease",
+                    letterSpacing: "0.02em",
                 }}
             >
                 {target.split("").map((ch, idx) => {
-                    let color = "#64748b";
-                    let bg = "transparent";
-                    if (idx < typed.length) color = "#4ade80";
-                    else if (idx === typed.length) {
-                        color = "#fef08a";
-                        bg = "rgba(250,204,21,0.18)";
-                    }
+                    const isDone = idx < typed.length;
+                    const isCurr = idx === typed.length;
                     return (
                         <span
                             key={idx}
                             style={{
-                                color,
-                                background: bg,
+                                color: isDone ? "#34d399" : isCurr ? "#fef08a" : "#64748b",
+                                background: isCurr ? "rgba(251, 191, 36, 0.22)" : "transparent",
+                                borderBottom: isCurr ? "2px solid #fbbf24" : "2px solid transparent",
                                 borderRadius: 4,
-                                padding: ch === " " ? "0 3px" : "0 1px",
+                                padding: ch === " " ? "0 4px" : "0 1px",
+                                textShadow: isDone ? "0 0 12px rgba(52, 211, 153, 0.35)" : "none",
                             }}
                         >
                             {ch}
@@ -50,32 +44,32 @@ export default function TypingStage({
                 })}
             </div>
 
-            <input
-                ref={inputRef}
-                autoFocus
-                onKeyDown={onKeyDown}
-                onChange={onChange}
-                placeholder="Սկսիր տպել այստեղ (կամ սեղմիր ներքևի ստեղնաշարը)..."
-                style={{
-                    width: "100%",
-                    marginTop: 12,
-                    padding: "13px 16px",
-                    fontSize: 17,
-                    borderRadius: 12,
-                    border: "1px solid rgba(148,163,184,0.35)",
-                    background: "#0f172a",
-                    color: "#f8fafc",
-                    outline: "none",
-                    boxSizing: "border-box",
-                }}
-            />
-
-            <div style={{ marginTop: 10, fontSize: 14, color: "#cbd5e1" }}>
-                Հաջորդ նշանը՝{" "}
-                <strong style={{ color: "#fde047" }}>
-                    {finished ? "Ավարտված է" : nextChar === " " ? "Բացատ (Space)" : nextChar}
-                </strong>{" "}
-                {!finished && hintKey && nextChar !== " " ? `· հուշում՝ ${hintKey}` : ""}
+            <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                <input
+                    ref={inputRef}
+                    autoFocus
+                    onKeyDown={onKeyDown}
+                    onChange={onChange}
+                    placeholder="Սկսիր տպել այստեղ..."
+                    className="mono"
+                    style={{
+                        flex: "1 1 280px",
+                        padding: "9px 14px",
+                        fontSize: 14,
+                        borderRadius: 11,
+                        border: "1px solid rgba(255, 255, 255, 0.16)",
+                        background: "rgba(9, 13, 24, 0.85)",
+                        color: "#f8fafc",
+                        outline: "none",
+                    }}
+                />
+                <div className="mono" style={{ fontSize: 12.5, color: "#cbd5e1", whiteSpace: "nowrap" }}>
+                    NEXT{" "}
+                    <strong style={{ color: "#fde047" }}>
+                        {finished ? "DONE" : nextChar === " " ? "SPACE" : nextChar}
+                    </strong>{" "}
+                    {!finished && hintKey && nextChar !== " " ? `· ${hintKey}` : ""}
+                </div>
             </div>
         </div>
     );

@@ -15,6 +15,19 @@ export const TEXTS = {
   ],
 };
 
+export const FALLING_WORDS = {
+  hy: [
+    "արև", "կրակ", "լույս", "հրթիռ", "քամի", "ամպ", "աստղ", "շող",
+    "ճանապարհ", "արագություն", "հաղթանակ", "վահան", "կայծ", "լեռ",
+    "գիշեր", "օր", "բառ", "միտք", "ռիթմ", "փայլ", "տիեզերք", "ուժ",
+  ],
+  en: [
+    "solar", "blaze", "orbit", "laser", "pulse", "comet", "shield", "nova",
+    "spark", "drift", "vector", "cipher", "alias", "kernel", "surge", "zenith",
+    "strike", "photon", "nebula", "chrono", "phantom", "ignition",
+  ],
+};
+
 export const DIGRAPH_MAP = {
   sh: "շ",
   ch: "ճ",

@@ -40,6 +40,24 @@ export function playKeySound(type = "ok", combo = 0, enabled = true) {
     osc.connect(gain).connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.13);
+  } else if (type === "shoot") {
+    osc.type = "square";
+    osc.frequency.setValueAtTime(980, now);
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.055);
+    gain.gain.setValueAtTime(0.03, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.065);
+  } else if (type === "boom") {
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(150, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.22);
+    gain.gain.setValueAtTime(0.075, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.25);
   } else if (type === "win") {
     [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
       const o = ctx.createOscillator();

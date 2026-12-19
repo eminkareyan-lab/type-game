@@ -2,34 +2,43 @@ export default function ResultModal({ cpm, wpm, accuracy, maxCombo, isNewRecord,
     return (
         <div
             style={{
-                marginTop: 16,
-                padding: 18,
-                borderRadius: 16,
-                background: "linear-gradient(135deg, rgba(20,83,45,0.92), rgba(15,23,42,0.96))",
-                border: "1px solid rgba(74,222,128,0.45)",
+                position: "fixed",
+                inset: 0,
+                background: "rgba(2, 6, 23, 0.72)",
+                backdropFilter: "blur(6px)",
                 display: "flex",
-                justifyContent: "space-between",
                 alignItems: "center",
-                gap: 14,
-                flexWrap: "wrap",
+                justifyContent: "center",
+                padding: 16,
+                zIndex: 50,
             }}
         >
-            <div>
-                <div style={{ fontSize: 18, fontWeight: 700, color: "#fef08a" }}>
+            <div
+                className="glass-panel"
+                style={{
+                    width: "100%",
+                    maxWidth: 460,
+                    padding: 22,
+                    borderColor: "rgba(52, 211, 153, 0.5)",
+                }}
+            >
+                <div style={{ fontSize: 20, fontWeight: 700, color: "#fde047" }}>
                     {isNewRecord ? "🏆 Նոր արևային ռեկորդ։" : "✨ Փուլն ավարտված է։"}
                 </div>
-                <div style={{ marginTop: 4, fontSize: 15, color: "#dcfce7" }}>
-                    <strong>{cpm} CPM</strong> ({wpm} WPM) · Ճշգրտություն՝ <strong>{accuracy}%</strong> · Առավելագույն կոմբո՝ <strong>{maxCombo}x</strong>
+                <div className="mono" style={{ marginTop: 10, fontSize: 14, color: "#dcfce7", lineHeight: 1.7 }}>
+                    <div>CPM: <strong>{cpm}</strong> ({wpm} WPM)</div>
+                    <div>Ճշգրտություն: <strong>{accuracy}%</strong></div>
+                    <div>Առավելագույն կոմբո: <strong>{maxCombo}x</strong></div>
                 </div>
-            </div>
 
-            <div style={{ display: "flex", gap: 8 }}>
-                <button onClick={onRetry} style={{ padding: "9px 14px", borderRadius: 10, cursor: "pointer" }}>
-                    Կրկնել նույնը
-                </button>
-                <button onClick={onNext} style={{ padding: "9px 14px", borderRadius: 10, cursor: "pointer", fontWeight: 700 }}>
-                    Հաջորդ տեքստ
-                </button>
+                <div style={{ display: "flex", gap: 10, marginTop: 18, justifyContent: "flex-end" }}>
+                    <button className="helios-btn" onClick={onRetry}>
+                        Կրկնել նույնը
+                    </button>
+                    <button className="helios-btn active" onClick={onNext}>
+                        Հաջորդ տեքստ
+                    </button>
+                </div>
             </div>
         </div>
     );
