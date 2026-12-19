@@ -1,14 +1,21 @@
 @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap");
 
 :root {
-  --bg-void: #05070e;
-  --bg-panel: rgba(13, 18, 33, 0.74);
-  --border-subtle: rgba(255, 255, 255, 0.11);
-  --gold: #fbbf24;
-  --emerald: #34d399;
-  --rose: #fb7185;
+  --bg-void: #070910;
+  --bg-glow-1: rgba(251, 191, 36, 0.22);
+  --bg-glow-2: rgba(56, 189, 248, 0.09);
+  --bg-panel: rgba(15, 20, 34, 0.76);
+  --bg-input: rgba(9, 13, 24, 0.88);
+  --bg-key: rgba(20, 27, 45, 0.9);
+  --border-subtle: rgba(255, 255, 255, 0.1);
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
+  --text-dim: #526075;
+  --accent: #fbbf24;
+  --accent-soft: rgba(251, 191, 36, 0.2);
+  --accent-text: #090d16;
+  --success: #34d399;
+  --danger: #fb7185;
 }
 
 * {
@@ -32,38 +39,40 @@ body,
   position: relative;
   height: 100dvh;
   overflow: hidden;
-  padding: 12px 16px;
+  padding: 12px 18px;
+  color: var(--text-main);
   background:
-    radial-gradient(circle at 50% -18%, rgba(251, 191, 36, 0.28), transparent 46%),
-    radial-gradient(circle at 12% 85%, rgba(56, 189, 248, 0.11), transparent 40%),
-    radial-gradient(circle at 88% 80%, rgba(251, 113, 133, 0.11), transparent 40%),
+    radial-gradient(circle at 50% -18%, var(--bg-glow-1), transparent 48%),
+    radial-gradient(circle at 12% 88%, var(--bg-glow-2), transparent 42%),
     var(--bg-void);
+  transition: background 320ms ease, color 220ms ease;
 }
 
 .helios-container {
-  max-width: 980px;
+  max-width: 960px;
   height: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 9px;
+  gap: 10px;
   position: relative;
   z-index: 2;
 }
 
 .glass-panel {
   background: var(--bg-panel);
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.18);
+  transition: background 240ms ease, border-color 240ms ease;
 }
 
 .helios-btn {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bg-panel);
   color: var(--text-main);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--border-subtle);
   border-radius: 10px;
   padding: 6px 12px;
   font-family: inherit;
@@ -74,15 +83,15 @@ body,
 }
 
 .helios-btn:hover {
-  border-color: rgba(251, 191, 36, 0.55);
-  background: rgba(251, 191, 36, 0.1);
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .helios-btn.active {
-  background: linear-gradient(135deg, #f59e0b, #fde047);
-  color: #090d16;
+  background: var(--accent);
+  color: var(--accent-text);
   border-color: transparent;
-  box-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
+  box-shadow: 0 4px 16px var(--accent-soft);
 }
 
 .mono {
@@ -107,22 +116,21 @@ body,
 
 .err-shake {
   animation: shakeErr 150ms ease-in-out;
-  border-color: rgba(251, 113, 133, 0.85) !important;
-  box-shadow: 0 0 24px rgba(251, 113, 133, 0.25) !important;
+  border-color: var(--danger) !important;
 }
 
 .key-zone-0 {
-  border-bottom: 2px solid rgba(251, 113, 133, 0.55) !important;
+  border-bottom: 2px solid rgba(251, 113, 133, 0.45) !important;
 }
 
 .key-zone-1 {
-  border-bottom: 2px solid rgba(251, 191, 36, 0.55) !important;
+  border-bottom: 2px solid rgba(251, 191, 36, 0.45) !important;
 }
 
 .key-zone-2 {
-  border-bottom: 2px solid rgba(52, 211, 153, 0.55) !important;
+  border-bottom: 2px solid rgba(52, 211, 153, 0.45) !important;
 }
 
 .key-zone-3 {
-  border-bottom: 2px solid rgba(56, 189, 248, 0.55) !important;
+  border-bottom: 2px solid rgba(56, 189, 248, 0.45) !important;
 }

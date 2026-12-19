@@ -8,7 +8,9 @@ import {
   PHONETIC_MAP,
   TEXTS,
 } from "./data/texts";
+import { THEMES } from "./data/themes";
 import { playKeySound } from "./utils/sound";
+import ThemePicker from "./components/ThemePicker";
 import HudTrack from "./components/HudTrack";
 import TypingStage from "./components/TypingStage";
 import VirtualKeyboard from "./components/VirtualKeyboard";
@@ -41,6 +43,11 @@ function makeEnemyWord(lang, wave, existing = []) {
 }
 
 export default function App() {
+  const [themeId, setThemeId] = useState(
+    () => localStorage.getItem("helios_theme") || "obsidian"
+  );
+  const activeTheme = THEMES[themeId] || THEMES.obsidian;
+
   const [gameplayMode, setGameplayMode] = useState("classic"); // "classic" | "shooter"
   const [lang, setLang] = useState("hy");
   const [mode, setMode] = useState("text"); // "text" | "30" | "60"
@@ -84,6 +91,11 @@ export default function App() {
   const inputRef = useRef(null);
   const pendingRef = useRef({ char: "", at: 0 });
   const wonSoundPlayedRef = useRef(false);
+
+  function handleSelectTheme(id) {
+    setThemeId(id);
+    localStorage.setItem("helios_theme", id);
+  }
 
   const timeLimit = mode === "text" ? null : Number(mode);
   const elapsedSec = startedAt ? Math.max((now - startedAt) / 1000, 0.5) : 0;
@@ -396,7 +408,7 @@ export default function App() {
   const isFrozen = Date.now() < freezeUntil;
 
   return (
-    <main className="helios-shell">
+    <main className="helios-shell" style={activeTheme.vars}>
       <div className="helios-container">
         <header
           style={{
@@ -408,11 +420,9 @@ export default function App() {
             flexShrink: 0,
           }}
         >
-          <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <h1 style={{ margin: 0, fontSize: 21, letterSpacing: "0.02em" }}>☀️ HELIOS SPRINT</h1>
-            <span className="mono" style={{ fontSize: 11, color: "#fbbf24", opacity: 0.85 }}>
-              SOLAR OBSIDIAN
-            </span>
+            <ThemePicker currentTheme={themeId} onSelect={handleSelectTheme} />
           </div>
 
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -462,7 +472,7 @@ export default function App() {
             gap: 16,
             flexWrap: "wrap",
             fontSize: 12.5,
-            color: "#cbd5e1",
+            color: "var(--text-muted)",
             flexShrink: 0,
           }}
         >
