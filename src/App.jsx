@@ -4,7 +4,6 @@ import {
   CHAR_TO_KEY,
   DIGRAPH_MAP,
   FALLING_WORDS,
-  KEYBOARD_ROWS,
   PHONETIC_MAP,
   TEXTS,
 } from "./data/texts";
@@ -13,7 +12,6 @@ import { playKeySound } from "./utils/sound";
 import ThemePicker from "./components/ThemePicker";
 import HudTrack from "./components/HudTrack";
 import TypingStage from "./components/TypingStage";
-
 import ShooterArena from "./components/ShooterArena";
 import ResultModal from "./components/ResultModal";
 
@@ -63,7 +61,6 @@ export default function App() {
   const [errorPulse, setErrorPulse] = useState(false);
   const [startedAt, setStartedAt] = useState(null);
   const [now, setNow] = useState(Date.now());
-  const [activeKey, setActiveKey] = useState("");
   const [newRecordFlag, setNewRecordFlag] = useState(false);
   const [bestCpm, setBestCpm] = useState(() => {
     try {
@@ -196,11 +193,6 @@ export default function App() {
     }
   }
 
-  function flashKey(key) {
-    setActiveKey(key);
-    setTimeout(() => setActiveKey((curr) => (curr === key ? "" : curr)), 140);
-  }
-
   function resolvePhonetic(rawChar, expectedChar = "") {
     const lower = rawChar.toLowerCase();
     const nowMs = Date.now();
@@ -220,17 +212,15 @@ export default function App() {
     return PHONETIC_MAP[lower] || rawChar;
   }
 
-  function submitClassicChar(rawChar, fromVirtualKey = false) {
+  function submitClassicChar(rawChar) {
     if (finished || !rawChar) return;
     if (!startedAt) setStartedAt(Date.now());
 
     const expected = target[typed.length];
     let normalized = rawChar;
-    if (lang === "hy" && phoneticInput && !fromVirtualKey && /[a-z]/i.test(rawChar)) {
+    if (lang === "hy" && phoneticInput && /[a-z]/i.test(rawChar)) {
       normalized = resolvePhonetic(rawChar, expected);
     }
-
-    flashKey(normalized.toLowerCase());
 
     if (normalized === expected) {
       pendingRef.current = { char: "", at: 0 };
@@ -249,18 +239,16 @@ export default function App() {
     }
   }
 
-  function submitShooterChar(rawChar, fromVirtualKey = false) {
+  function submitShooterChar(rawChar) {
     if (shooterOver || !rawChar) return;
 
     const lockedEnemy = enemies.find((w) => w.id === lockedWordId);
     const expectedChar = lockedEnemy ? lockedEnemy.text[lockedEnemy.typedCount] || "" : "";
 
     let normalized = rawChar;
-    if (lang === "hy" && phoneticInput && !fromVirtualKey && /[a-z]/i.test(rawChar)) {
+    if (lang === "hy" && phoneticInput && /[a-z]/i.test(rawChar)) {
       normalized = resolvePhonetic(rawChar, expectedChar);
     }
-
-    flashKey(normalized.toLowerCase());
 
     const rewardEmpIfMilestone = (nextCombo) => {
       const milestone = Math.floor(nextCombo / 15);
@@ -370,10 +358,6 @@ export default function App() {
     if (gameplayMode === "shooter" && (e.key === "Shift" || e.key === "Enter")) {
       e.preventDefault();
       triggerEmp();
-      return;
-    }
-    if (e.key === "Backspace") {
-      flashKey("backspace");
     }
   }
 
@@ -382,28 +366,9 @@ export default function App() {
     if (!raw) return;
     const ch = raw[raw.length - 1];
     e.target.value = "";
-    if (gameplayMode === "classic") submitClassicChar(ch, false);
-    else submitShooterChar(ch, false);
+    if (gameplayMode === "classic") submitClassicChar(ch);
+    else submitShooterChar(ch);
   }
-
-  function handleVirtualKey(key) {
-    if (gameplayMode === "classic") submitClassicChar(key, true);
-    else submitShooterChar(key, true);
-  }
-
-  const rows = KEYBOARD_ROWS[lang] || KEYBOARD_ROWS.en;
-  const shooterTargetKey = useMemo(() => {
-    const locked = enemies.find((w) => w.id === lockedWordId);
-    if (!locked) return "";
-    return (locked.text[locked.typedCount] || "").toLowerCase();
-  }, [enemies, lockedWordId]);
-
-  const targetKey =
-    gameplayMode === "classic"
-      ? nextChar === " "
-        ? " "
-        : nextChar.toLowerCase()
-      : shooterTargetKey;
 
   const isFrozen = Date.now() < freezeUntil;
 
@@ -497,7 +462,7 @@ export default function App() {
         </div>
 
         {gameplayMode === "classic" ? (
-          <>
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 14 }}>
             <HudTrack
               progress={progress}
               cpm={cpm}
@@ -521,7 +486,7 @@ export default function App() {
               onKeyDown={handleKeyDown}
               onChange={handleChange}
             />
-          </>
+          </div>
         ) : (
           <ShooterArena
             words={enemies}
@@ -546,14 +511,6 @@ export default function App() {
             onTickEnemies={tickEnemies}
           />
         )}
-
-        <VirtualKeyboard
-          rows={rows}
-          targetKey={targetKey}
-          activeKey={activeKey}
-          onKeyPress={handleVirtualKey}
-          onBackspace={() => flashKey("backspace")}
-        />
 
         {finished && (
           <ResultModal
