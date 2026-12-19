@@ -13,7 +13,7 @@ import { playKeySound } from "./utils/sound";
 import ThemePicker from "./components/ThemePicker";
 import HudTrack from "./components/HudTrack";
 import TypingStage from "./components/TypingStage";
-import VirtualKeyboard from "./components/VirtualKeyboard";
+
 import ShooterArena from "./components/ShooterArena";
 import ResultModal from "./components/ResultModal";
 
