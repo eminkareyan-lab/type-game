@@ -174,3 +174,41 @@ export const TEXTS = {
     },
   ],
 };
+
+export const FALLING_WORDS = {
+  hy: [
+    "արև", "լույս", "ծով", "սար", "քամի", "աստղ", "երազ", "գարուն",
+    "հույս", "կրակ", "ձյուն", "ամպ", "գետ", "ծառ", "վարդ", "երգ",
+    "խաղ", "արագ", "ճանապարհ", "տիեզերք", "թռիչք", "հաղթանակ",
+  ],
+  en: [
+    "star", "solar", "laser", "orbit", "pulse", "nova", "spark", "comet",
+    "drift", "flash", "cyber", "hyper", "swift", "blaze", "storm", "pixel",
+    "rocket", "shield", "plasma", "galaxy", "nebula", "vector",
+  ],
+};
+
+export const DIGRAPH_MAP = {
+  sh: "շ",
+  ch: "չ",
+  gh: "ղ",
+  dz: "ձ",
+  ev: "և",
+  vo: "ո",
+  ye: "ե",
+};
+
+export const PHONETIC_MAP = {
+  a: "ա", b: "բ", g: "գ", d: "դ", e: "ե", z: "զ", y: "ը", t: "թ",
+  j: "ժ", i: "ի", l: "լ", x: "խ", c: "ծ", k: "կ", h: "հ", m: "մ",
+  n: "ն", o: "ո", p: "պ", r: "ր", s: "ս", v: "վ", u: "ու", f: "ֆ",
+  q: "ք", w: "ո",
+};
+
+export const CHAR_TO_KEY = {
+  ա: "a", բ: "b", գ: "g", դ: "d", ե: "e", զ: "z", է: "e", ը: "y",
+  թ: "t", ժ: "j", ի: "i", լ: "l", խ: "x", ծ: "c", կ: "k", հ: "h",
+  ձ: "dz", ղ: "gh", ճ: "ch", մ: "m", յ: "y", ն: "n", շ: "sh", ո: "o",
+  չ: "ch", պ: "p", ջ: "j", ռ: "r", ս: "s", վ: "v", տ: "t", ր: "r",
+  ց: "c", ւ: "u", փ: "p", ք: "q", և: "ev", օ: "o", ֆ: "f",
+};

@@ -46,13 +46,12 @@ export default function App() {
   );
   const activeTheme = THEMES[themeId] || THEMES.obsidian;
 
-  const [gameplayMode, setGameplayMode] = useState("classic"); // "classic" | "shooter"
+  const [gameplayMode, setGameplayMode] = useState("classic");
   const [lang, setLang] = useState("hy");
-  const [mode, setMode] = useState("text"); // "text" | "30" | "60"
+  const [mode, setMode] = useState("text");
   const [phoneticInput, setPhoneticInput] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(true);
 
-  // Classic state
   const [targetItem, setTargetItem] = useState(() => TEXTS.hy[0]);
   const target = targetItem.text;
   const [typed, setTyped] = useState("");
@@ -71,7 +70,6 @@ export default function App() {
     }
   });
 
-  // Shooter state
   const [enemies, setEnemies] = useState([]);
   const [lockedWordId, setLockedWordId] = useState(null);
   const [lives, setLives] = useState(3);

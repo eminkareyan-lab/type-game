@@ -34,7 +34,6 @@ export default function ShooterArena({
     const shipXRef = useRef(0.5);
     const recoilRef = useRef(0);
 
-    // Պահում ենք վերջին props-երը rAF-ի համար (որպեսզի կադրը ավելորդ չվերագործարկվի)
     const stateRef = useRef({ words, activeWordId, gameOver, isFrozen });
     useEffect(() => {
         stateRef.current = { words, activeWordId, gameOver, isFrozen };
@@ -263,7 +262,6 @@ export default function ShooterArena({
                 shakeRef.current = 0;
             }
 
-            // Անթափանց մուգ տիեզերական ֆոն (մաքրում է նախորդ կադրը)
             const bg = ctx.createLinearGradient(0, 0, 0, ch);
             bg.addColorStop(0, "#100622");
             bg.addColorStop(0.5, "#1f0938");
@@ -277,7 +275,6 @@ export default function ShooterArena({
             ctx.fillStyle = neb;
             ctx.fillRect(0, 0, cw, ch);
 
-            // Աստղեր
             for (const s of starsRef.current) {
                 const factor = isOver ? 0.2 : frozen ? 0.15 : 1;
                 s.y += (s.speed * factor) / 110;
@@ -293,17 +290,14 @@ export default function ShooterArena({
             }
             ctx.globalAlpha = 1;
 
-            // Թշնամի նավեր
             curWords.forEach((w) => {
                 drawEnemyShip((w.x / 100) * cw, (w.y / 100) * ch - 24, w.id === curLockedId);
             });
 
-            // Նավի սահում
             const locked = curWords.find((w) => w.id === curLockedId);
             const desiredX = locked ? Math.min(0.88, Math.max(0.12, locked.x / 100)) : 0.5;
             shipXRef.current += (desiredX - shipXRef.current) * 0.16;
 
-            // Կարճ կապույտ պլազմային արկեր (առանց երկար սյուների)
             const nextBullets = [];
             for (const b of bulletsRef.current) {
                 b.t += b.speed;
@@ -322,7 +316,6 @@ export default function ShooterArena({
             }
             bulletsRef.current = nextBullets;
 
-            // Իջնող S EMP բոնուսներ
             const nextDrops = [];
             for (const d of dropsRef.current) {
                 d.y += d.vy * (frozen ? 0.35 : 1);
@@ -348,7 +341,6 @@ export default function ShooterArena({
             }
             dropsRef.current = nextDrops;
 
-            // Պայթյունի օղակներ
             const nextRings = [];
             for (const r of ringsRef.current) {
                 r.r += (r.maxR - r.r) * 0.14;
@@ -366,7 +358,6 @@ export default function ShooterArena({
             }
             ringsRef.current = nextRings;
 
-            // Կայծեր (սահմանափակված քանակով)
             const nextParticles = [];
             for (const p of particlesRef.current) {
                 p.x += (p.vx * 1.3) / cw;
@@ -412,7 +403,6 @@ export default function ShooterArena({
                 style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }}
             />
 
-            {/* HUD՝ մուգ pill ֆոնով, որ սպիտակ/կապույտ անիմացիաները չխանգարեն */}
             <div
                 className="mono"
                 style={{

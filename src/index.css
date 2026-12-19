@@ -118,19 +118,3 @@ body,
   animation: shakeErr 150ms ease-in-out;
   border-color: var(--danger) !important;
 }
-
-.key-zone-0 {
-  border-bottom: 2px solid rgba(251, 113, 133, 0.45) !important;
-}
-
-.key-zone-1 {
-  border-bottom: 2px solid rgba(251, 191, 36, 0.45) !important;
-}
-
-.key-zone-2 {
-  border-bottom: 2px solid rgba(52, 211, 153, 0.45) !important;
-}
-
-.key-zone-3 {
-  border-bottom: 2px solid rgba(56, 189, 248, 0.45) !important;
-}
