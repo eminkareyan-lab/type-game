@@ -121,7 +121,7 @@ export default function App() {
   const nextChar = target[typed.length] || "";
   const hintKey = useMemo(() => {
     if (lang === "en") return nextChar.toLowerCase();
-    return CHAR_TO_KEY[nextChar] || nextChar;
+    return CHAR_TO_KEY[nextChar.toLowerCase()] || nextChar;
   }, [lang, nextChar]);
 
   useEffect(() => {
@@ -193,22 +193,24 @@ export default function App() {
   }
 
   function resolvePhonetic(rawChar, expectedChar = "") {
+    const isUpper = rawChar === rawChar.toUpperCase() && rawChar !== rawChar.toLowerCase();
     const lower = rawChar.toLowerCase();
     const nowMs = Date.now();
+    const applyCase = (ch) => (isUpper ? ch.toUpperCase() : ch);
 
     if (pendingRef.current.char && nowMs - pendingRef.current.at <= 340) {
       const pair = pendingRef.current.char + lower;
       pendingRef.current = { char: "", at: 0 };
-      if (DIGRAPH_MAP[pair]) return DIGRAPH_MAP[pair];
+      if (DIGRAPH_MAP[pair]) return applyCase(DIGRAPH_MAP[pair]);
     }
 
     if (["s", "c", "g", "d", "e", "v"].includes(lower)) {
       pendingRef.current = { char: lower, at: nowMs };
     }
 
-    if (lower === "r" && expectedChar === "ռ") return "ռ";
-    if (lower === "e" && expectedChar === "է") return "է";
-    return PHONETIC_MAP[lower] || rawChar;
+    if (lower === "r" && expectedChar.toLowerCase() === "ռ") return applyCase("ռ");
+    if (lower === "e" && expectedChar.toLowerCase() === "է") return applyCase("է");
+    return PHONETIC_MAP[lower] ? applyCase(PHONETIC_MAP[lower]) : rawChar;
   }
 
   function submitClassicChar(rawChar) {
@@ -217,7 +219,20 @@ export default function App() {
 
     const expected = target[typed.length];
     let normalized = rawChar;
-    if (lang === "hy" && phoneticInput && /[a-z]/i.test(rawChar)) {
+
+    if (expected === "\n" && (rawChar === "\n" || rawChar === " ")) {
+      normalized = "\n";
+    } else if (expected === "։" && (rawChar === ":" || rawChar === ".")) {
+      normalized = "։";
+    } else if (expected === "՝" && (rawChar === "," || rawChar === "`")) {
+      normalized = "՝";
+    } else if (expected === "—" && rawChar === "-") {
+      normalized = "—";
+    } else if (expected === "՞" && rawChar === "?") {
+      normalized = "՞";
+    } else if (expected === "՜" && rawChar === "!") {
+      normalized = "՜";
+    } else if (lang === "hy" && phoneticInput && /[a-z]/i.test(rawChar)) {
       normalized = resolvePhonetic(rawChar, expected);
     }
 
@@ -354,6 +369,11 @@ export default function App() {
   );
 
   function handleKeyDown(e) {
+    if (gameplayMode === "classic" && e.key === "Enter") {
+      e.preventDefault();
+      submitClassicChar("\n");
+      return;
+    }
     if (gameplayMode === "shooter" && (e.key === "Shift" || e.key === "Enter")) {
       e.preventDefault();
       triggerEmp();
