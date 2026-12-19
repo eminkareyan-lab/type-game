@@ -15,9 +15,9 @@ import TypingStage from "./components/TypingStage";
 import ShooterArena from "./components/ShooterArena";
 import ResultModal from "./components/ResultModal";
 
-function pickText(lang, prevText) {
+function pickText(lang, prevItem) {
   const list = TEXTS[lang];
-  const candidates = list.filter((t) => t !== prevText);
+  const candidates = list.filter((t) => t.text !== prevItem?.text);
   return candidates[Math.floor(Math.random() * candidates.length)] || list[0];
 }
 
@@ -53,7 +53,8 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState(true);
 
   // Classic state
-  const [target, setTarget] = useState(() => TEXTS.hy[0]);
+  const [targetItem, setTargetItem] = useState(() => TEXTS.hy[0]);
+  const target = targetItem.text;
   const [typed, setTyped] = useState("");
   const [mistakes, setMistakes] = useState(0);
   const [combo, setCombo] = useState(0);
@@ -176,7 +177,7 @@ export default function App() {
   function resetRound({ nextLang = lang, nextMode = mode, sameText = false } = {}) {
     setLang(nextLang);
     setMode(nextMode);
-    setTarget((prev) => (sameText && nextLang === lang ? prev : pickText(nextLang, prev)));
+    setTargetItem((prev) => (sameText && nextLang === lang ? prev : pickText(nextLang, prev)));
     setTyped("");
     setMistakes(0);
     setCombo(0);
@@ -477,6 +478,8 @@ export default function App() {
 
             <TypingStage
               target={target}
+              author={targetItem.author}
+              title={targetItem.title}
               typed={typed}
               errorPulse={errorPulse}
               nextChar={nextChar}
