@@ -5,26 +5,64 @@ const TEXTS = {
     "արագ տպագրությունը սովորում ենք ամեն օր փոքր քայլերով",
     "հայերեն և անգլերեն ստեղնաշարով գրելը դառնում է սովորություն",
     "ճշգրտությունն ավելի կարևոր է քան պարզապես շատ արագ սեղմելը",
+    "շարժիր հրթիռը առաջ և պահիր ռիթմը առանց սխալների",
   ],
   en: [
     "typing fast comes from steady rhythm and clean accuracy",
     "switch between armenian and english anytime during practice",
     "speed grows when your hands stop looking at the keyboard",
+    "short bursts every day beat long sessions once a week",
   ],
 };
 
-const PHONETIC_MAP = {
-  a: "ա", b: "բ", g: "գ", d: "դ", e: "ե", z: "զ", y: "ը",
-  t: "թ", j: "ժ", i: "ի", l: "լ", x: "խ", c: "ծ", k: "կ",
-  h: "հ", dz: "ձ", gh: "ղ", ch: "ճ", m: "մ", "y`": "յ",
-  n: "ն", sh: "շ", vo: "ո", ch_: "չ", p: "պ", "j`": "ջ",
-  r: "ռ", s: "ս", v: "վ", "t`": "տ", "r`": "ր", c_: "ց",
-  w: "ւ", p_: "փ", q: "ք", ev: "և", o: "օ", f: "ֆ",
+const DIGRAPH_MAP = {
+  sh: "շ",
+  ch: "ճ",
+  gh: "ղ",
+  dz: "ձ",
+  ev: "և",
+  vo: "ո",
 };
 
-const CHAR_TO_KEY = Object.fromEntries(
-  Object.entries(PHONETIC_MAP).map(([k, v]) => [v, k])
-);
+const PHONETIC_MAP = {
+  a: "ա",
+  b: "բ",
+  g: "գ",
+  d: "դ",
+  e: "ե",
+  z: "զ",
+  y: "ը",
+  t: "թ",
+  j: "ժ",
+  i: "ի",
+  l: "լ",
+  x: "խ",
+  c: "ծ",
+  k: "կ",
+  h: "հ",
+  m: "մ",
+  n: "ն",
+  p: "պ",
+  r: "ր",
+  s: "ս",
+  v: "վ",
+  w: "ւ",
+  q: "ք",
+  o: "օ",
+  f: "ֆ",
+};
+
+const CHAR_TO_KEY = {
+  ...Object.fromEntries(Object.entries(PHONETIC_MAP).map(([k, v]) => [v, k])),
+  ...Object.fromEntries(Object.entries(DIGRAPH_MAP).map(([k, v]) => [v, k])),
+  ռ: "r",
+  է: "e",
+  չ: "ch",
+  ջ: "j",
+  փ: "p",
+  ց: "c",
+  յ: "y",
+};
 
 const KEYBOARD_ROWS = {
   en: [
@@ -33,9 +71,9 @@ const KEYBOARD_ROWS = {
     ["z", "x", "c", "v", "b", "n", "m"],
   ],
   hy: [
-    ["խ", "ւ", "է", "ր", "տ", "ե", "ը", "ի", "ո", "պ", "ճ"],
-    ["ա", "ս", "դ", "ֆ", "գ", "հ", "յ", "կ", "լ", "թ"],
-    ["զ", "ղ", "ց", "վ", "բ", "ն", "մ", "շ", "չ", "ջ"],
+    ["է", "թ", "փ", "ձ", "ջ", "և", "ր", "չ", "ճ", "ժ", "ի"],
+    ["ա", "ս", "դ", "ֆ", "գ", "հ", "յ", "կ", "լ", "խ", "ծ"],
+    ["զ", "ղ", "ց", "վ", "բ", "ն", "մ", "շ", "ո", "ռ", "ը"],
   ],
 };
 
@@ -63,6 +101,7 @@ export default function App() {
   });
 
   const inputRef = useRef(null);
+  const pendingRef = useRef({ char: "", at: 0 });
 
   useEffect(() => {
     if (!startedAt || typed.length >= target.length) return;
@@ -98,45 +137,78 @@ export default function App() {
     }
   }, [finished, startedAt, cpm, lang]);
 
-  function resetRound(nextLang = lang) {
+  function resetRound(nextLang = lang, sameText = false) {
     setLang(nextLang);
-    setTarget((prev) => pickText(nextLang, prev));
+    setTarget((prev) => (sameText && nextLang === lang ? prev : pickText(nextLang, prev)));
     setTyped("");
     setMistakes(0);
     setStartedAt(null);
     setNow(Date.now());
+    pendingRef.current = { char: "", at: 0 };
     setTimeout(() => inputRef.current?.focus(), 0);
   }
 
-  function submitChar(rawChar) {
+  function flashKey(key) {
+    setActiveKey(key);
+    setTimeout(() => setActiveKey((curr) => (curr === key ? "" : curr)), 150);
+  }
+
+  function resolvePhonetic(rawChar) {
+    const lower = rawChar.toLowerCase();
+    const expected = target[typed.length];
+    const nowMs = Date.now();
+
+    if (pendingRef.current.char && nowMs - pendingRef.current.at <= 320) {
+      const pair = pendingRef.current.char + lower;
+      pendingRef.current = { char: "", at: 0 };
+      if (DIGRAPH_MAP[pair]) {
+        return DIGRAPH_MAP[pair];
+      }
+    }
+
+    if (
+      (lower === "s" || lower === "c" || lower === "g" || lower === "d" || lower === "e" || lower === "v") &&
+      DIGRAPH_MAP[lower + (expected === "շ" ? "h" : "")] !== expected
+    ) {
+      pendingRef.current = { char: lower, at: nowMs };
+    }
+
+    if (lower === "r" && expected === "ռ") return "ռ";
+    if (lower === "e" && expected === "է") return "է";
+    return PHONETIC_MAP[lower] || rawChar;
+  }
+
+  function submitChar(rawChar, fromVirtualKey = false) {
     if (finished || !rawChar) return;
     if (!startedAt) setStartedAt(Date.now());
 
     let normalized = rawChar;
-    if (lang === "hy" && phoneticInput && /[a-z]/i.test(rawChar)) {
-      const lower = rawChar.toLowerCase();
-      if (lower === "r") normalized = "ր";
-      else if (lower === "e") normalized = "ե";
-      else if (lower === "o") normalized = "ո";
-      else normalized = PHONETIC_MAP[lower] || rawChar;
+    if (lang === "hy" && phoneticInput && !fromVirtualKey && /[a-z]/i.test(rawChar)) {
+      normalized = resolvePhonetic(rawChar);
     }
 
-    setActiveKey(normalized.toLowerCase());
-    setTimeout(() => setActiveKey(""), 140);
+    flashKey(normalized.toLowerCase());
 
     const expected = target[typed.length];
     if (normalized === expected) {
+      pendingRef.current = { char: "", at: 0 };
       setTyped((prev) => prev + normalized);
       setNow(Date.now());
-    } else {
+    } else if (!fromVirtualKey || normalized !== expected) {
       setMistakes((m) => m + 1);
+    }
+  }
+
+  function handleKeyDown(e) {
+    if (e.key === "Backspace") {
+      flashKey("backspace");
     }
   }
 
   function handleChange(e) {
     const raw = e.target.value;
     if (!raw) return;
-    submitChar(raw[raw.length - 1]);
+    submitChar(raw[raw.length - 1], false);
     e.target.value = "";
   }
 
@@ -144,7 +216,7 @@ export default function App() {
   const targetKey = nextChar === " " ? " " : nextChar.toLowerCase();
 
   return (
-    <div style={{ maxWidth: 860, margin: "40px auto", padding: 20, fontFamily: "system-ui, sans-serif" }}>
+    <div style={{ maxWidth: 880, margin: "40px auto", padding: 20, fontFamily: "system-ui, sans-serif" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         <h1 style={{ margin: 0, fontSize: 26 }}>TypeSprint HY/EN</h1>
         <div style={{ display: "flex", gap: 8 }}>
@@ -154,7 +226,7 @@ export default function App() {
           <button onClick={() => resetRound("en")} style={{ padding: "8px 14px", fontWeight: lang === "en" ? 700 : 400 }}>
             English
           </button>
-          <button onClick={() => resetRound(lang)} style={{ padding: "8px 14px" }}>
+          <button onClick={() => resetRound(lang, false)} style={{ padding: "8px 14px" }}>
             Նոր տեքստ
           </button>
         </div>
@@ -167,7 +239,7 @@ export default function App() {
             checked={phoneticInput}
             onChange={(e) => setPhoneticInput(e.target.checked)}
           />
-          Ֆոնետիկ օգնություն (լատինատառ սեղմելիս փորձում է վերածել հայերենի)
+          Ֆոնետիկ օգնություն (աջակցում է նաև sh, ch, gh, dz, ev կրկնագրերը)
         </label>
       )}
 
@@ -227,6 +299,7 @@ export default function App() {
       <input
         ref={inputRef}
         autoFocus
+        onKeyDown={handleKeyDown}
         onChange={handleChange}
         placeholder="Սկսիր տպել այստեղ..."
         style={{ width: "100%", marginTop: 14, padding: 12, fontSize: 18, borderRadius: 8 }}
@@ -237,7 +310,6 @@ export default function App() {
         {hintKey && !finished && nextChar !== " " ? `(հուշում՝ ${hintKey})` : ""}
       </div>
 
-      {/* Վիրտուալ ստեղնաշար */}
       <div style={{ marginTop: 18, padding: 14, border: "1px solid #333", borderRadius: 12, background: "#111" }}>
         {rows.map((row, rIdx) => (
           <div key={rIdx} style={{ display: "flex", justifyContent: "center", gap: 6, marginBottom: 6, flexWrap: "wrap" }}>
@@ -248,7 +320,7 @@ export default function App() {
                 <button
                   key={key}
                   type="button"
-                  onClick={() => submitChar(key)}
+                  onClick={() => submitChar(key, true)}
                   style={{
                     minWidth: 42,
                     height: 42,
@@ -266,10 +338,10 @@ export default function App() {
             })}
           </div>
         ))}
-        <div style={{ display: "flex", justifyContent: "center" }}>
+        <div style={{ display: "flex", justifyContent: "center", gap: 8, flexWrap: "wrap" }}>
           <button
             type="button"
-            onClick={() => submitChar(" ")}
+            onClick={() => submitChar(" ", true)}
             style={{
               width: 260,
               height: 38,
@@ -282,12 +354,50 @@ export default function App() {
           >
             Space
           </button>
+          <button
+            type="button"
+            onClick={() => flashKey("backspace")}
+            style={{
+              minWidth: 86,
+              height: 38,
+              borderRadius: 8,
+              border: "1px solid #444",
+              background: activeKey === "backspace" ? "#ef4444" : "#1e1e1e",
+              color: "#fff",
+              cursor: "pointer",
+            }}
+          >
+            ⌫
+          </button>
         </div>
       </div>
 
       {finished && (
-        <div style={{ marginTop: 18, padding: 16, borderRadius: 10, background: "#14532d", color: "#fff" }}>
-          Պատրաստ է։ Արդյունք՝ <strong>{cpm} CPM</strong>, ճշգրտություն՝ <strong>{accuracy}%</strong>։
+        <div
+          style={{
+            marginTop: 18,
+            padding: 16,
+            borderRadius: 10,
+            background: "#14532d",
+            color: "#fff",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 12,
+            flexWrap: "wrap",
+          }}
+        >
+          <div>
+            Պատրաստ է։ Արդյունք՝ <strong>{cpm} CPM</strong>, ճշգրտություն՝ <strong>{accuracy}%</strong>։
+          </div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button onClick={() => resetRound(lang, true)} style={{ padding: "8px 14px", cursor: "pointer" }}>
+              Կրկնել նույնը
+            </button>
+            <button onClick={() => resetRound(lang, false)} style={{ padding: "8px 14px", cursor: "pointer" }}>
+              Հաջորդ տեքստ
+            </button>
+          </div>
         </div>
       )}
     </div>
