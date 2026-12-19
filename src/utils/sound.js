@@ -58,6 +58,15 @@ export function playKeySound(type = "ok", combo = 0, enabled = true) {
     osc.connect(gain).connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.25);
+  } else if (type === "emp") {
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, now);
+    osc.frequency.exponentialRampToValueAtTime(140, now + 0.34);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.37);
   } else if (type === "win") {
     [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
       const o = ctx.createOscillator();

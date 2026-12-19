@@ -73,7 +73,13 @@ export default function App() {
   const [score, setScore] = useState(0);
   const [wave, setWave] = useState(1);
   const [shooterOver, setShooterOver] = useState(false);
+  const [hitSignal, setHitSignal] = useState(null);
+  const [shakeSignal, setShakeSignal] = useState(0);
+  const [empCharges, setEmpCharges] = useState(0);
+  const [freezeUntil, setFreezeUntil] = useState(0);
+  const [empSignal, setEmpSignal] = useState(0);
   const destroyedCountRef = useRef(0);
+  const lastEmpMilestoneRef = useRef(0);
 
   const inputRef = useRef(null);
   const pendingRef = useRef({ char: "", at: 0 });
@@ -135,7 +141,10 @@ export default function App() {
       setCombo(0);
       setLockedWordId(null);
       setShooterOver(false);
+      setEmpCharges(0);
+      setFreezeUntil(0);
       destroyedCountRef.current = 0;
+      lastEmpMilestoneRef.current = 0;
       pendingRef.current = { char: "", at: 0 };
       const initial = [
         makeEnemyWord(nextLang, 1, []),
@@ -146,6 +155,14 @@ export default function App() {
     },
     [lang]
   );
+
+  const triggerEmp = useCallback(() => {
+    if (empCharges <= 0 || shooterOver) return;
+    setEmpCharges((c) => c - 1);
+    setFreezeUntil(Date.now() + 2500);
+    setEmpSignal((n) => n + 1);
+    playKeySound("emp", combo, soundEnabled);
+  }, [empCharges, shooterOver, combo, soundEnabled]);
 
   function resetRound({ nextLang = lang, nextMode = mode, sameText = false } = {}) {
     setLang(nextLang);
@@ -233,13 +250,25 @@ export default function App() {
 
     flashKey(normalized.toLowerCase());
 
+    const rewardEmpIfMilestone = (nextCombo) => {
+      const milestone = Math.floor(nextCombo / 15);
+      if (milestone > lastEmpMilestoneRef.current) {
+        lastEmpMilestoneRef.current = milestone;
+        setEmpCharges((c) => Math.min(3, c + 1));
+      }
+    };
+
     if (lockedEnemy) {
       const nextCh = lockedEnemy.text[lockedEnemy.typedCount];
       if (normalized === nextCh) {
         const nextCombo = combo + 1;
+        const isDestroyed = lockedEnemy.typedCount + 1 >= lockedEnemy.text.length;
         setCombo(nextCombo);
+        rewardEmpIfMilestone(nextCombo);
         playKeySound("shoot", nextCombo, soundEnabled);
-        if (lockedEnemy.typedCount + 1 >= lockedEnemy.text.length) {
+        setHitSignal({ wordId: lockedEnemy.id, destroyed: isDestroyed, t: Date.now() });
+
+        if (isDestroyed) {
           destroyedCountRef.current += 1;
           const nextWave = 1 + Math.floor(destroyedCountRef.current / 6);
           setWave(nextWave);
@@ -257,6 +286,7 @@ export default function App() {
         }
       } else {
         setCombo(0);
+        lastEmpMilestoneRef.current = 0;
         playKeySound("err", 0, soundEnabled);
       }
       return;
@@ -269,9 +299,13 @@ export default function App() {
     if (candidates.length > 0) {
       const targetWord = candidates[0];
       const nextCombo = combo + 1;
+      const isDestroyed = targetWord.text.length === 1;
       setCombo(nextCombo);
+      rewardEmpIfMilestone(nextCombo);
       playKeySound("shoot", nextCombo, soundEnabled);
-      if (targetWord.text.length === 1) {
+      setHitSignal({ wordId: targetWord.id, destroyed: isDestroyed, t: Date.now() });
+
+      if (isDestroyed) {
         destroyedCountRef.current += 1;
         setScore((s) => s + 10);
         setEnemies((prev) => prev.filter((w) => w.id !== targetWord.id));
@@ -284,13 +318,16 @@ export default function App() {
       }
     } else {
       setCombo(0);
+      lastEmpMilestoneRef.current = 0;
       playKeySound("err", 0, soundEnabled);
     }
   }
 
   const tickEnemies = useCallback(() => {
     setEnemies((prev) => {
-      const moved = prev.map((w) => ({ ...w, y: w.y + w.speed }));
+      const frozen = Date.now() < freezeUntil;
+      const factor = frozen ? 0.25 : 1;
+      const moved = prev.map((w) => ({ ...w, y: w.y + w.speed * factor }));
       const maxCount = Math.min(6, 3 + Math.floor(wave / 2));
       const lowestY = moved.reduce((min, w) => Math.min(min, w.y), 100);
       if (moved.length < maxCount && lowestY > 18) {
@@ -298,13 +335,15 @@ export default function App() {
       }
       return moved;
     });
-  }, [lang, wave]);
+  }, [lang, wave, freezeUntil]);
 
   const handleMissWord = useCallback(
     (wordId) => {
       setEnemies((prev) => prev.filter((w) => w.id !== wordId));
       setLockedWordId((curr) => (curr === wordId ? null : curr));
       setCombo(0);
+      lastEmpMilestoneRef.current = 0;
+      setShakeSignal((n) => n + 1);
       playKeySound("boom", 0, soundEnabled);
       setLives((l) => {
         const next = l - 1;
@@ -316,6 +355,11 @@ export default function App() {
   );
 
   function handleKeyDown(e) {
+    if (gameplayMode === "shooter" && (e.key === "Shift" || e.key === "Enter")) {
+      e.preventDefault();
+      triggerEmp();
+      return;
+    }
     if (e.key === "Backspace") {
       flashKey("backspace");
     }
@@ -348,6 +392,8 @@ export default function App() {
         ? " "
         : nextChar.toLowerCase()
       : shooterTargetKey;
+
+  const isFrozen = Date.now() < freezeUntil;
 
   return (
     <main className="helios-shell">
@@ -474,7 +520,14 @@ export default function App() {
             lives={lives}
             score={score}
             wave={wave}
+            combo={combo}
+            empCharges={empCharges}
+            isFrozen={isFrozen}
             gameOver={shooterOver}
+            hitSignal={hitSignal}
+            shakeSignal={shakeSignal}
+            empSignal={empSignal}
+            onTriggerEmp={triggerEmp}
             inputRef={inputRef}
             onKeyDown={handleKeyDown}
             onChange={handleChange}
