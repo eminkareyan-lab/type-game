@@ -62,6 +62,12 @@ function makeEnemyWord(lang, wave, existing = [], forcedKind = null) {
   } else if (kind !== "normal") {
     const shortWords = basePool.filter((w) => w.length >= 2 && w.length <= 5);
     if (shortWords.length) pool = shortWords;
+  } else if (wave <= 2) {
+    const shortWords = basePool.filter((w) => w.length <= 5);
+    if (shortWords.length) pool = shortWords;
+  } else if (wave <= 4) {
+    const midWords = basePool.filter((w) => w.length <= 7);
+    if (midWords.length) pool = midWords;
   }
 
   const candidates = pool.filter((w) => !used.has(w));
@@ -73,7 +79,7 @@ function makeEnemyWord(lang, wave, existing = [], forcedKind = null) {
   if (kind !== "boss") {
     for (let attempt = 0; attempt < 5; attempt++) {
       const candidateX = 16 + Math.random() * 68;
-      const crowded = existing.some((w) => w.y < 22 && Math.abs(w.x - candidateX) < 18);
+      const crowded = existing.some((w) => w.y < 28 && Math.abs(w.x - candidateX) < 20);
       if (!crowded) {
         x = candidateX;
         break;
@@ -81,12 +87,13 @@ function makeEnemyWord(lang, wave, existing = [], forcedKind = null) {
     }
   }
 
+  // Calibrated for ~60 dtFactor units/sec (~14-17s fall time on wave 1)
   const speed =
     kind === "boss"
-      ? 0.08 + Math.min(0.05, wave * 0.004)
+      ? 0.042 + Math.min(0.03, wave * 0.002)
       : kind !== "normal"
-        ? 0.19 + Math.min(0.28, wave * 0.02) + Math.random() * 0.05
-        : 0.17 + Math.min(0.46, wave * 0.032) + Math.random() * 0.07;
+        ? 0.068 + Math.min(0.07, wave * 0.007) + Math.random() * 0.015
+        : 0.072 + Math.min(0.11, wave * 0.011) + Math.random() * 0.02;
 
   return {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -104,9 +111,9 @@ function chooseSpawnKind(existing, wave, lives, empCharges) {
     return "normal";
   }
   const roll = Math.random();
-  if (roll > (wave >= 2 ? 0.18 : 0.13)) return "normal";
+  if (roll > 0.22) return "normal";
 
-  if (lives < 3 && Math.random() < 0.48) return "heal";
+  if (lives < 3 && Math.random() < 0.5) return "heal";
   if (empCharges < 3 && Math.random() < 0.52) return "emp";
   return "bomb";
 }
@@ -169,7 +176,7 @@ export default function App() {
   const [bombSignal, setBombSignal] = useState(null);
   const [pickupSignal, setPickupSignal] = useState(null);
   const [shakeSignal, setShakeSignal] = useState(0);
-  const [empCharges, setEmpCharges] = useState(0);
+  const [empCharges, setEmpCharges] = useState(1);
   const [freezeUntil, setFreezeUntil] = useState(0);
   const [empSignal, setEmpSignal] = useState(0);
 
@@ -256,7 +263,7 @@ export default function App() {
       setShooterPaused(false);
       setLockedWordId(null);
       setShooterOver(false);
-      setEmpCharges(0);
+      setEmpCharges(1);
       setFreezeUntil(0);
       setHitSignal(null);
       setBombSignal(null);
@@ -267,8 +274,7 @@ export default function App() {
       pendingRef.current = { char: "", at: 0 };
 
       const first = { ...makeEnemyWord(nextLang, 1, [], "normal"), y: 12 };
-      const second = { ...makeEnemyWord(nextLang, 1, [first], "normal"), y: -4 };
-      setEnemies([first, second]);
+      setEnemies([first]);
       setTimeout(() => inputRef.current?.focus(), 0);
     },
     [lang]
@@ -277,7 +283,7 @@ export default function App() {
   const triggerEmp = useCallback(() => {
     if (empCharges <= 0 || shooterOver || shooterPaused) return;
     setEmpCharges((c) => c - 1);
-    setFreezeUntil(Date.now() + 2800);
+    setFreezeUntil(Date.now() + 4000);
     setEmpSignal((n) => n + 1);
     playKeySound("emp", combo, soundEnabled);
   }, [empCharges, shooterOver, shooterPaused, combo, soundEnabled]);
@@ -422,7 +428,7 @@ export default function App() {
         });
       } else {
         gained += 100;
-        setFreezeUntil(nowMs + 2600);
+        setFreezeUntil(nowMs + 3500);
         setPickupSignal({
           type: "emp",
           x: targetWord.x,
@@ -458,7 +464,7 @@ export default function App() {
     const remaining = enemies.filter((w) => !clearedIds.has(w.id));
     const nextDestroyed = destroyedCountRef.current + clearedIds.size;
     destroyedCountRef.current = nextDestroyed;
-    const nextWave = 1 + Math.floor(nextDestroyed / 7);
+    const nextWave = 1 + Math.floor(nextDestroyed / 8);
     const nextScore = score + gained;
 
     setShooterDestroyed(nextDestroyed);
@@ -583,9 +589,10 @@ export default function App() {
         const frozen = Date.now() < freezeUntil;
         const factor = (frozen ? 0.24 : 1) * dtFactor;
         const moved = prev.map((w) => ({ ...w, y: w.y + w.speed * factor }));
-        const maxCount = Math.min(6, 3 + Math.floor(wave / 2));
+        const hasBoss = moved.some((w) => w.kind === "boss");
+        const maxCount = hasBoss ? 2 : Math.min(5, 2 + Math.floor(wave / 2));
         const topMostY = moved.reduce((min, w) => Math.min(min, w.y), 100);
-        if (moved.length < maxCount && topMostY > 17) {
+        if (moved.length < maxCount && topMostY > 24) {
           const nextKind = chooseSpawnKind(moved, wave, lives, empCharges);
           moved.push(makeEnemyWord(lang, wave, moved, nextKind));
         }
