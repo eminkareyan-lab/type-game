@@ -16,6 +16,7 @@ import {
 } from "./data/shooterConfig";
 import { THEMES } from "./data/themes";
 import { playKeySound } from "./utils/sound";
+import NeonBackground from "./components/NeonBackground";
 import SettingsMenu from "./components/SettingsMenu";
 import HudTrack from "./components/HudTrack";
 import TypingStage from "./components/TypingStage";
@@ -771,6 +772,29 @@ export default function App() {
 
   return (
     <main className="helios-shell" style={activeTheme.vars}>
+      <style>{`
+        .helios-shell {
+          position: relative;
+          isolation: isolate;
+          overflow-x: clip;
+        }
+
+        .helios-shell > .helios-container {
+          position: relative;
+          z-index: 1;
+        }
+
+        .helios-shell .classic-stage-wrap .glass-panel {
+          backdrop-filter: blur(14px);
+          -webkit-backdrop-filter: blur(14px);
+        }
+      `}</style>
+
+      <NeonBackground
+        dimmed={gameplayMode === "shooter"}
+        secondaryColor={gameplayMode === "shooter" ? difficultyCfg.color : null}
+      />
+
       <div className="helios-container">
         <header
           style={{
