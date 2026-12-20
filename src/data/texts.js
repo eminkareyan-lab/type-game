@@ -1058,6 +1058,202 @@ export const TEXTS = {
 Ու սպասում է այն օրվան,
 Երբ իր զավակները կրկին կհավաքվեն։`,
     },
+    {
+      author: "Արձակ էսսե",
+      title: "Գիշերային գրադարանը",
+      text: `Քաղաքի աղմուկը երեկոյան աստիճանաբար մարում է, իսկ փողոցները լցվում են լռությամբ։
+Գրադարանի երկրորդ հարկում դեռ վառվում են տաք լույսերը, և օդում թղթի հին բույր կա։
+Յուրաքանչյուր դարակ իր մեջ պահում է տասնյակ աշխարհներ, որոնք սպասում են ընթերցողին։
+Մարդը բացում է հերթական գիրքը և մոռանում, որ դրսում անձրև է մաղում ու քամի է փչում։
+Էջերը հանգիստ թերթելով՝ նա տեղափոխվում է հեռավոր ծովափեր, լեռներ և անծանոթ քաղաքներ։
+Ժամանակն այստեղ կարծես դանդաղում է, իսկ մտքերը դառնում են ավելի պարզ ու խորը։
+Երբ փակվում է վերջին էջը, լռությունը այլևս դատարկ չէ, այլ լցված է նոր գաղափարներով։
+Ոչ մի էկրան չի կարող փոխարինել իրական գրքի կշիռը և թղթի խշշոցը ձեռքերի մեջ։
+Այս փոքրիկ անկյունում ամեն երեկո սկսվում է մի նոր ու անկրկնելի ճամփորդություն։
+Դուրս գալով մայթ՝ ընթերցողը քայլում է հանգիստ ու զգում, որ մի քանի ժամում ավելի հարուստ է դարձել։`,
+    },
+    {
+      author: "Արձակ էսսե",
+      title: "Առավոտը լեռներում",
+      text: `Արևը դեռ նոր է բարձրանում լեռնագագաթների հետևից՝ ոսկեգույնով ներկելով ամպերը։
+Գյուղի նեղ արահետներով արդեն լսվում են առաջին քայլերն ու թռչունների երգը։
+Սառը աղբյուրի ջուրը արագ հոսում է քարերի վրայով՝ արթնացնելով քնած հովիտը։
+Խոտերի վրա փայլում է առավոտյան ցողը, որը կայծկլտում է մանր ադամանդների պես։
+Հեռվից երևում է խիտ անտառը, որտեղ սոճիները հպարտորեն ձգվում են դեպի երկինք։
+Այսպիսի պահերին մարդը հասկանում է, թե որքան կարևոր է պարզապես կանգ առնել։
+Խորը շունչ քաշելով՝ մենք զգում ենք բնության անսպառ ուժն ու ներքին խաղաղությունը։
+Քամին բերում է լեռնային ծաղիկների բույրը և նոր օրվա թարմ հույսերը։
+Փոքրիկ հովտից վեր է բարձրանում թեթև մշուշը՝ բացելով ճանապարհը դեպի արևոտ բարձունքները։
+Երբ օրը սկսվում է լույսով և մաքուր օդով, անգամ ամենաբարդ գործերը հեշտ են թվում։`,
+    },
+    {
+      author: "Գործնական արձակ",
+      title: "Արագ տպագրության արվեստը",
+      text: `Արագ և ճշգրիտ տպելը պարզապես տեխնիկական հմտություն չէ, այլ ազատ մտքի միջոց։
+Երբ մատները ինքնուրույն են գտնում անհրաժեշտ ստեղները, ուշադրությունը մնում է գաղափարի վրա։
+Սկզբում ամենակարևորը ոչ թե արագությունն է, այլ հանգիստ ռիթմն ու սխալներից խուսափելը։
+Յուրաքանչյուր ճիշտ տող ամրապնդում է մկանային հիշողությունը և բարձրացնում ինքնավստահությունը։
+Օրական ընդամենը տասնհինգ րոպե վարժանքը մեկ ամսում տալիս է նկատելի արդյունք։
+Պետք է հայացքը հեռու պահել ստեղնաշարից և վստահել ձեռքերի բնական դիրքին։
+Եթե սխալ ես թույլ տալիս, մի շտապիր, այլ դանդաղեցրու տեմպը և վերականգնիր ռիթմը։
+Աշխատանքային երկար նամակներն ու հաշվետվությունները դառնում են շատ ավելի հեշտ ու հաճելի։
+Ժամանակի ընթացքում բառերը սկսում են հոսել էկրանին՝ նույնքան հեշտ, որքան բանավոր խոսքը։
+Կարգապահությունն ու համբերությունը սովորական վարժությունը վերածում են իրական վարպետության։`,
+    },
+    {
+      author: "Քաղաքային պատում",
+      title: "Սուրճի փոքրիկ սրճարանը",
+      text: `Հին փողոցի անկյունում թաքնված է մի փոքրիկ սրճարան, որտեղ միշտ տաք է ու հարմարավետ։
+Պատուհանից երևում է անցորդների հոսքը, իսկ ներսում հնչում է մեղմ ու հանգիստ երաժշտություն։
+Սեղաններին դրված են ծաղիկներ, բաց տետրեր և կերամիկական գունավոր բաժակներ։
+Թարմ աղացած սուրճի բույրը խառնվում է անձրևից հետո տարածվող հովությանը։
+Այստեղ գալիս են նկարիչներ, ծրագրավորողներ, ուսանողներ և պարզապես մտածելու սիրահարներ։
+Մեկը նոթատետրում էսքիզներ է անում, մյուսը գրում է երկար նամակ հին ընկերոջը։
+Ամենավառ գաղափարները հաճախ ծնվում են հենց այսպիսի անշտապ ու բարի մթնոլորտում։
+Պատվիրելով մեկ բաժակ սուրճ՝ կարելի է գտնել կես ժամ անդորր աղմկոտ աշխարհի մեջ։
+Ապակու վրա գլորվում են անձրևի վերջին կաթիլները, իսկ ներսում լամպերը սփռում են ոսկե լույս։
+Երբ անձրևը դադարում է, մարդիկ դուրս են գալիս ժպիտով և նոր էներգիայով լի։`,
+    },
+    {
+      author: "Արձակ էսսե",
+      title: "Հին քարտեզը",
+      text: `Պապիկի փայտե սնդուկի հատակում մենք պատահաբար գտանք մի դեղնած, հին քարտեզ։
+Թղթի եզրերը մաշվել էին ժամանակից, սակայն թանաքով գծված գետերը դեռ պարզ էին։
+Ամեն կետի կողքին գեղեցիկ ձեռագրով գրված էին լեռների, աղբյուրների և կամուրջների անունները։
+Կային նաև փոքրիկ նշումներ՝ կարծես մեկը պատմություն էր թողել ապագա ճամփորդների համար։
+Մենք երկար նայեցինք քարտեզին և փորձեցինք համեմատել այն այսօրվա ճանապարհների հետ։
+Որոշ արահետներ վաղուց անհետացել էին, բայց լեռներն ու ձորերը մնացել էին նույն տեղում։
+Մտովի գծեցինք մեր սեփական երթուղին՝ սկսելով հին կամրջից և հասնելով անտառի խորքը։
+Այդ գիշեր ողջ ընտանիքը պատմում էր մանկության արշավների և լեռնային հանդիպումների մասին։
+Երբեմն ամենահետաքրքիր ճամփորդությունները սկսվում են ոչ թե տոմսից, այլ հետաքրքրությունից։
+Քարտեզը զգուշորեն ծալեցինք և որոշեցինք, որ հանգստյան օրերին անպայման կգնանք այդ կողմերը։`,
+    },
+    {
+      author: "Գործնական արձակ",
+      title: "Ժամանակակից ծրագրավորողի օրը",
+      text: `Աշխատանքային օրը սկսվում է դատարկ տերմինալից և առաջին մտքի հստակ ձևակերպումից։
+Լավ ծրագիրը նման է ճարտարապետության, որտեղ յուրաքանչյուր մանրուք ունի իր հստակ տեղը։
+Պարզ և ընթեռնելի կոդը միշտ ավելի արժեքավոր է, քան բարդ ու խճճված լուծումները։
+Երբ ինչ-որ սխալ է առաջանում, ամենակարևորը հանգստությունը պահպանելն ու տրամաբանելն է։
+Քայլ առ քայլ ստուգելով ենթադրությունները՝ վաղ թե ուշ գտնում ես խնդրի իրական արմատը։
+Թիմային աշխատանքում պարզ հաղորդակցությունը խնայում է ավելի շատ ժամանակ, քան արագ կոդը։
+Ամենավերջում մաքրում ես ավելորդ տողերը, ստուգում արդյունքը և պահպանում փոփոխությունները։
+Երեկոյան արդեն կարելի է հանգիստ փակել նոթբուքը՝ գիտակցելով, որ կարևոր քայլ է արված։
+Հաճելի է տեսնել, թե ինչպես են էկրանի տողերը վերածվում մարդկանց համար օգտակար գործիքի։
+Այդ պահին հասկանում ես, որ ջանքերն իզուր չէին, և կարելի է հանգիստ անցնել նոր խնդրի։`,
+    },
+    {
+      author: "Քաղաքային արձակ",
+      title: "Երևանի երեկոյան փողոցները",
+      text: `Երբ արևը թեքվում է դեպի արևմուտք, Երևանի տուֆե շենքերը ստանում են տաք վարդագույն երանգ։
+Փողոցները լցվում են քայլող մարդկանց ձայներով, ծիծաղով և հեռվում հնչող կենդանի երաժշտությամբ։
+Պատշգամբներից կախված ծաղիկները թեթև օրորվում են երեկոյան հովից, որը գալիս է ձորի կողմից։
+Այգիներում երեխաները վազվզում են շատրվանների մոտ, իսկ մեծերը հանգիստ զրուցում են նստարաններին։
+Ամեն շենք ու փողոց ունի իր հիշողությունը, իր հին պատմությունը և յուրահատուկ ջերմությունը։
+Բացօթյա սեղանների շուրջ ընկերները հանդիպում են օրվա վերջում՝ կիսելու իրենց նորությունները։
+Հրապարակի լույսերը վառվում են մեկը մյուսի հետևից՝ քաղաքին տալով տոնական ու հյուրընկալ տեսք։
+Հեռվից նայելիս թվում է, թե ամեն ինչ համերաշխ ռիթմով է շնչում և հրավիրում է զբոսնելու։
+Կենտրոնական պողոտայով քայլելիս մարդն ակամա ժպտում է անծանոթ անցորդների բարի հայացքներին։
+Այսպիսի երեկոներին է, որ քաղաքը բացում է իր իրական հոգին և մնում է սրտի մեջ երկար։`,
+    },
+    {
+      author: "Ճամփորդական արձակ",
+      title: "Սևանա լճի առավոտը",
+      text: `Բարձրադիր լճի ափին առավոտը գալիս է սառը քամիով և արծաթագույն լույսով։
+Ջրի մակերեսը սկզբում հարթ է ինչպես հայելի, ապա աստիճանաբար ծածկվում է մանր ալիքներով։
+Թերակղզու քարե վանքը հպարտորեն վեր է խոյանում ժայռի վրա՝ դիմակայելով դարերի փոթորիկներին։
+Երկնքում պտտվում են սպիտակ ճայերը, որոնց ձայնը հնչում է մաքուր ու զուլալ օդի մեջ։
+Ափամերձ քարերի վրա նստած ճամփորդները լուռ հետևում են, թե ինչպես է փոխվում ջրի գույնը։
+Մեկ վայրկյանում կապույտը դառնում է փիրուզագույն, իսկ ամպերի ստվերը նկարում է նոր պատկերներ։
+Հեռվում երևում են լեռների շղթաները, որոնց գագաթներին դեռ պահպանվում է ձմռան սպիտակ ձյունը։
+Թերմոսից լցված տաք թեյը ջերմացնում է ձեռքերը և պարգևում է պարզ, անհոգ ուրախություն։
+Ոչ մի շտապողականություն չկա այստեղ, միայն ջրի հանդարտ շրշյունն ու անսահման երկինքը։
+Այդ օրը մնում է հիշողության մեջ որպես ազատության, պարզության և լռության իսկական նվեր։`,
+    },
+    {
+      author: "Գիտական արձակ",
+      title: "Աստղադիտարանի գիշերը",
+      text: `Քաղաքի լույսերից հեռու՝ լեռնային բարձունքի վրա, լուռ սպասում է աստղադիտարանի սպիտակ գմբեթը։
+Մթնշաղից առաջ մասնագետները բացում են պատուհանները, որպեսզի սարքը հավասարվի գիշերվա օդին։
+Ներսում էկրանները հանգիստ ցույց են տալիս քամու արագությունը, խոնավությունը և երկնքի պարզությունը։
+Հեռավոր աստղից եկած մեկ փոքրիկ ճառագայթը կարող է ճամփորդել միլիոնավոր տարի մինչև մեզ հասնելը։
+Բաժանելով այդ թույլ լույսը գույների սպեկտրի՝ գիտնականները բացահայտում են տիեզերքի գաղտնիքները։
+Յուրաքանչյուր լուսանկար պահանջում է համբերություն, ճշգրիտ հաշվարկ և ժամերով խնամքով մշակում։
+Երբ գիշերը խորանում է, ծիր կաթինը վառ ժապավենի պես ձգվում է երկնքի մի ծայրից մյուսը։
+Կանգնելով այդքան գալակտիկաների տակ՝ մարդու առօրյա մտահոգությունները թվում են շատ փոքր։
+Հենց հետաքրքրությունն է ստիպում մեզ բարձրացնել գլուխն ու փորձել հասկանալ անծանոթ աշխարհները։
+Մինչև արշալույս գմբեթի տակ շարունակվում է լուռ ու վեհ աշխատանքը դեպի ապագա։`,
+    },
+    {
+      author: "Արձակ պատում",
+      title: "Հին արհեստանոցը",
+      text: `Նեղ բակի խորքում գտնվում է քարի և փայտի փոքրիկ արհեստանոցը, որտեղ աշխատանքը երբեք չի կանգնում։
+Դռան շեմին միշտ կան տաշեղներ, իսկ դարակներում խնամքով շարված են դարերով փորձված գործիքները։
+Վարպետը նախ երկար նայում է հում քարին՝ կարծես փորձելով տեսնել նրա մեջ թաքնված զարդանախշը։
+Առանց շտապելու նա գծում է առաջին ուղղությունները, ապա սկսում է համաչափ ու վստահ հարվածել։
+Յուրաքանչյուր շարժում ճշգրիտ է ու հանգիստ, որովհետև արագությունը այստեղ հաճախ սխալի պատճառ է։
+Պատին կախված են հին խաչքարերի էսքիզներ, որոնք ժառանգություն են անցել ավագ սերնդից։
+Երբ արևի շողերը ընկնում են պատուհանից ներս, փոշու մանր հատիկները պարում են օդում։
+Անցորդները հաճախ կանգ են առնում շեմին՝ հիանալով, թե ինչպես է պարզ քարը կյանք առնում։
+Իսկական վարպետությունը աղմուկով չի հպարտանում, այլ խոսում է իր հարատև աշխատանքով։
+Տարիներ հետո էլ այդ զարդանախշերը կպահեն ստեղծողի համբերությունն ու ձեռքերի ջերմությունը։`,
+    },
+    {
+      author: "Մշակութային արձակ",
+      title: "Երաժշտության ուժը",
+      text: `Երաժշտությունը միակ լեզուն է, որը հասկանալի է յուրաքանչյուրին՝ անկախ նրա ծագումից։
+Երբեմն մեկ պարզ մեղեդին ասում է ավելին, քան հարյուրավոր գրքերն ու երկար ճառերը։
+Ծիրանի փայտից պատրաստված դուդուկի ձայնը անմիջապես արթնացնում է հեռավոր լեռների կարոտը։
+Իսկ դաշնամուրի արագ ու թեթև նոտաները սենյակը լցնում են ուրախ շարժումով ու լույսով։
+Համերգային դահլիճում մարդիկ մոռանում են առօրյա հոգսերը և լուռ սպասում առաջին հնչյունին։
+Ամեն գործիք ունի իր բնավորությունը, իր ջերմությունը և յուրահատուկ ձայնը ընդհանուր նվագում։
+Ճիշտ ընտրված երաժշտությունը օգնում է կենտրոնանալ աշխատանքի վրա կամ հանգստանալ երեկոյան։
+Կա երգ, որը կապված է մանկության հետ, և կա մեղեդի, որը միշտ հիշեցնում է կարևոր հանդիպում։
+Երբ վերջին ակորդը մարում է լռության մեջ, դահլիճում մի պահ տիրում է զարմանալի խաղաղություն։
+Հենց այդ պահերին է մարդը զգում արվեստի իրական կախարդանքն ու միավորող ուժը։`,
+    },
+    {
+      author: "Վերլուծական արձակ",
+      title: "Տեխնոլոգիան և մարդը",
+      text: `Մեր օրերում տեխնոլոգիաները ներթափանցել են կյանքի գրեթե բոլոր ոլորտներն ու առօրյա քայլերը։
+Մենք աշխատում ենք, սովորում ենք և շփվում ենք աշխարհի մյուս ծայրում ապրող մարդկանց հետ։
+Խելացի գործիքները խնայում են հսկայական ժամանակ և բացում են գիտելիքի անսահման դռներ։
+Սակայն նոր հնարավորությունների հետ միասին առաջանում է ուշադրությունը պահպանելու մարտահրավերը։
+Անընդհատ ծանուցումները հաճախ բաժանում են միտքը մանր մասերի և խանգարում են խորը մտածել։
+Այդ պատճառով կարևոր է հիշել, որ սարքերը ստեղծված են մարդուն ծառայելու, ոչ թե կառավարելու համար։
+Կենդանի զրույցը, զբոսանքը մաքուր օդում և թղթե գիրքը երբեք չեն կորցնի իրենց արժեքը։
+Ամենալավ արդյունքը ստացվում է այն ժամանակ, երբ թվային արագությունը համադրվում է մարդկային ջերմության հետ։
+Եթե գիտենք՝ երբ անջատել էկրանը, տեխնոլոգիան դառնում է հզոր օգնական և ոգեշնչման աղբյուր։
+Վերջնական նպատակը միշտ մնում է նույնը՝ ապրել ավելի իմաստալից, ազատ և ստեղծագործ կյանքով։`,
+    },
+    {
+      author: "Արձակ պատում",
+      title: "Ձմեռային երեկո բուխարու մոտ",
+      text: `Դրսում անձայն ձյուն է գալիս՝ սպիտակ ծածկոցով փակելով բակի ծառերն ու նեղ արահետը։
+Տանը տաք է, պատուհանի ապակիներին հայտնվել են սառնամանիքի նուրբ ու գեղեցիկ նախշեր։
+Բուխարու մեջ հանդարտ ճարճատում են չոր փայտերը, իսկ սենյակով տարածվում է խեժի բույրը։
+Սեղանին դրված են ընտանեկան հին լուսանկարներ, որոնք ժպիտով են հիշեցնում անցած տարիները։
+Ամեն կադրում մի փոքրիկ պատմություն կա՝ ամառային ճամփորդություն, ծննդյան օր կամ դպրոցական արարողություն։
+Տաք խոտաբույսերով թեյը ձեռքերի մեջ ստեղծում է անկրկնելի անվտանգության և հարմարավետության զգացում։
+Երբ փողոցները լռում են ցրտից, ընտանեկան զրույցները դառնում են ավելի անկեղծ ու ջերմ։
+Ոչ մեկը չի նայում ժամացույցին, և երեկոն ձգվում է երկար, հանգիստ ու առանց հոգսերի։
+Երեխաները լսում են պապիկի պատմած հեքիաթները և աստիճանաբար խաղաղ քուն են մտնում։
+Հենց այս պարզ երեկոներն են, որ տարիներ անց հիշվում են որպես կյանքի ամենաերջանիկ պահեր։`,
+    },
+    {
+      author: "Գրական էսսե",
+      title: "Գրքերի լուռ զրույցը",
+      text: `Ամեն լավ գիրք կարծես երկար ու անկեղծ զրույց լինի մի իմաստուն մարդու հետ։
+Հեղինակը կարող է ապրած լինել հարյուրավոր տարի առաջ, սակայն նրա մտքերը մնում են կենդանի։
+Կարդալով ծանոթ տողերը տարբեր տարիքում՝ ամեն անգամ գտնում ես նոր իմաստ ու թարմ հայացք։
+Երբեմն թղթի լուսանցքին արված մի կարճ նշում օգնում է հասկանալ, թե ինչպես էիր մտածում անցյալում։
+Սիրելի գիրքը ընկերոջը նվիրելը նման է քո աշխարհի մի փոքրիկ մասնիկը նրան վստահելուն։
+Հետո զրույցները այդ պատմության շուրջ ավելի են մտերմացնում մարդկանց և բացում են նոր թեմաներ։
+Կարդալը սովորեցնում է կարեկցանք, որովհետև թույլ է տալիս աշխարհը տեսնել ուրիշի աչքերով։
+Մեծ քաղաքի արագ վազքի մեջ գիրքը դառնում է անձնական հանգստի կղզի ու մտքի մաքրման միջոց։
+Թեկուզ էջերը վերջանան, հերոսների խոսքերն ու պատկերները դեռ երկար ապրում են հիշողության մեջ։
+Այսպիսով մեկ ընթերցած գիրքը կարող է աննկատ փոխել մարդու ողջ հայացքը կյանքի հանդեպ։`,
+    },
   ],
   en: [
     {
@@ -1092,6 +1288,258 @@ While plasma beams light up the dark.
 Stay sharp, keep your combo alive,
 And trigger the pulse when it counts.`,
     },
+    {
+      author: "Modern Essay",
+      title: "The Quiet Workshop",
+      text: `At the far end of the street stands a narrow wooden workshop with frosted glass windows.
+Inside, the air carries the warm scent of cedar shavings, beeswax, and freshly brewed tea.
+Every tool hangs in its exact spot along the wall, worn smooth by decades of patient use.
+Before cutting a single board, the craftsperson measures twice and studies the grain closely.
+Rushing may finish a chair in a single afternoon, yet small flaws always find a way to show.
+Patience turns ordinary lumber into something sturdy enough to outlive its maker by years.
+The sound of a hand plane gliding across oak has a steady rhythm that calms a crowded mind.
+When evening settles over the block, sawdust catches the amber glow of a single desk lamp.
+On the workbench rests a finished shelf, smooth to the touch and balanced in every corner.
+Good craft rarely asks for applause; it simply lasts, quietly serving everyone who uses it.`,
+    },
+    {
+      author: "Productivity Essay",
+      title: "Deep Focus in a Noisy World",
+      text: `Modern screens compete for our attention every minute with badges, banners, and sudden chimes.
+Switching rapidly from one small task to another leaves the brain tired yet strangely empty.
+Real progress begins the moment you close unnecessary tabs and protect one quiet hour of time.
+At first, the silence feels unfamiliar, and the urge to check a phone rises again and again.
+Wait out that brief discomfort, and your thoughts gradually settle into a deeper, steadier flow.
+Complex ideas need open space to connect; they rarely survive constant, tiny interruptions.
+Writing a clear plan on paper before starting keeps your energy pointed in a single direction.
+When the hour ends, you will often notice more completed work than during a whole busy morning.
+Small daily sessions of uninterrupted focus slowly build a rare and deeply valuable advantage.
+Treat your attention like a finite resource, because where it goes, your best work follows.`,
+    },
+    {
+      author: "Travel Sketch",
+      title: "A Train Across the Highlands",
+      text: `The morning train pulled away from the station just as gray mist lifted above the valley.
+Brick warehouses soon gave way to stone bridges, wet pastures, and clusters of silver birch.
+Along the narrow aisle, passengers opened thermoses, read thick novels, or watched the glass.
+Every curve in the track revealed a wider horizon of rolling hills stitched with low rock walls.
+Rain tapped softly against the windowpane, blurring distant farmhouses into gentle watercolors.
+Unlike a hurried flight above the clouds, a train journey invites you to notice every mile.
+Villages pass briefly, showing a bakery awning, a red bicycle, and smoke rising from a chimney.
+Somewhere near midday, the conductor announced a five-minute stop beside a mirror-flat lake.
+Passengers stepped onto the platform to breathe cold pine air before climbing back inside.
+By sunset, the city lights flickered ahead, while the calm rhythm of the rails stayed behind.`,
+    },
+    {
+      author: "Learning Essay",
+      title: "How Memory Builds Speed",
+      text: `Many beginners assume fast typists simply move their fingers faster than everyone else does.
+In reality, experienced typists rarely think about individual letters while composing a sentence.
+Their hands process common patterns as single smooth gestures, much like chords on a piano.
+That fluency grows only when accuracy comes first, because repeated mistakes also stick in memory.
+Slowing down by ten percent often removes half of your errors and raises true speed over time.
+Keep your wrists relaxed, your shoulders loose, and your eyes anchored smoothly on the text ahead.
+Reading a few words before your fingers arrive lets each transition flow without sudden pauses.
+Short, consistent practice sessions beat marathon drills followed by days without touching a key.
+Within a few weeks, tricky punctuation and long words stop breaking your stride completely.
+Confidence arrives quietly the day your keyboard disappears and only your ideas remain on screen.`,
+    },
+    {
+      author: "Science Essay",
+      title: "The Old Observatory",
+      text: `High above the valley fog, a white dome rests silently on the ridge of a windy mountain.
+Long before dusk, engineers open the wide shutters so the telescope matches the night air.
+Inside the control room, glowing monitors track weather shifts, mirror angles, and distant stars.
+A single speck of light hitting the glass may have traveled for millions of years across space.
+By splitting that faint glow into bands of color, scientists uncover what faraway worlds contain.
+Hydrogen, iron, carbon, and oxygen leave clear signatures written across the dark spectrum.
+Every photograph requires patience, steady tracking, and hours of careful calibration afterward.
+Outside on the gravel path, the Milky Way arches brightly from one horizon to the other.
+Standing beneath so many galaxies shrinks everyday worries down to a much gentler size.
+Curiosity built this dome, and curiosity keeps pulling humanity further into the unknown sky.`,
+    },
+    {
+      author: "Personal Essay",
+      title: "Notes From a Rainy Sunday",
+      text: `Sunday morning arrived without an alarm, wrapped in soft rain and pale light through the blinds.
+There was no urgent deadline waiting in an inbox and nowhere that demanded rushing outside.
+A pot of soup simmered slowly on the stove while jazz records spun softly from the corner shelf.
+Afternoon felt wide enough to fold laundry, water the plants, and finish a half-read chapter.
+Old notebooks revealed forgotten lists, rough sketches, and goals that had shifted with time.
+It is surprisingly comforting to realize how many small problems simply solved themselves.
+By four o'clock, the sky cracked open into cool silver streaks above the wet rooftops nearby.
+A brief walk around the park left cool drops on every branch and crisp air in both lungs.
+Returning home to warm light and quiet rooms made the coming week feel entirely manageable.
+Rest is not wasted time between obligations; it is the ground that lets every good effort grow.`,
+    },
+    {
+      author: "Urban Sketch",
+      title: "City Lights After Midnight",
+      text: `After midnight, the avenues shed their daytime rush and trade traffic for glowing reflections.
+Neon signs from corner diners paint pale streaks across asphalt still damp from an evening shower.
+A lone streetcar glides past darkened storefronts, its bell echoing softly between tall brick walls.
+Inside a late-night laundromat, warm dryers turn slowly while a student highlights textbook pages.
+Night-shift bakers slide fresh trays into tall ovens, sending sweet aromas out onto the block.
+Cities reveal a quieter personality at this hour, stripped of crowds and hurried appointments.
+From a bridge overlooking the river, scattered apartment windows look like constellations below.
+Each lit room holds a small story: a coder debugging, a painter sketching, a parent reading.
+Walking beneath quiet trees makes the urban sprawl feel unexpectedly intimate and calm.
+Before long, pale blue creeps along the eastern skyline and wakes the avenues once again.`,
+    },
+    {
+      author: "Technology Essay",
+      title: "Architecture of Simple Software",
+      text: `Software rarely breaks because a single function is hard; it breaks when complexity hides flaws.
+Great engineers resist clever tricks and write code that a tired teammate can read effortlessly.
+Clear names, predictable state, and small modules turn tangled systems into calm blueprints.
+When a bug appears in production, disciplined habits matter far more than frantic guesswork.
+Reproducing the failure cleanly narrows a hundred wild theories down to one concrete cause.
+Automated tests act like steady guardrails, catching quiet regressions before users ever notice.
+Refactoring is not wasted effort; it clears room so future features arrive without fragile patches.
+Thoughtful documentation explains why decisions were made, saving hours of confusion later on.
+The strongest tools feel invisible because every edge case was handled with quiet respect.
+Simplicity takes harder thinking up front, yet it repays that investment every single week.`,
+    },
+    {
+      author: "Nature Essay",
+      title: "Walking Beside the Northern Sea",
+      text: `A cool wind rolled straight off the bay, carrying salt spray and the sharp scent of kelp.
+Smooth gray pebbles clicked softly beneath our boots as the morning tide slipped away from shore.
+Long ribbons of seaweed curled across wet sand, gleaming briefly under breaks in the clouds.
+Far out past the lighthouse, two trawlers rose and fell gently across deep slate-blue swells.
+Seabirds wheeled effortlessly above the cliffs, using invisible updrafts to glide without a flap.
+Driftwood logs piled near the dunes told silent stories of winter storms and long ocean voyages.
+Even on a chilly morning, the wide horizon cleared away every crowded thought inside my head.
+There is a comforting honesty in wild coastlines that refuse to bend to human schedules.
+We paused behind a sheltered boulder to share warm cider before turning back along the ridge.
+Salt stayed on our sleeves for hours, a simple souvenir of open water and vast sky.`,
+    },
+    {
+      author: "Reflection Essay",
+      title: "The Art of Listening Well",
+      text: `Most people believe good conversation depends on finding clever words at the exact right moment.
+Yet the conversations we remember longest are usually with someone who listened completely.
+Putting down a phone and holding calm attention sends a rare signal of genuine respect.
+Real listening means hearing what matters to the speaker instead of rehearsing a quick reply.
+When someone pauses to gather a thought, silence is often where the honest answer arrives.
+Asking one thoughtful follow-up question opens doors that quick advice immediately shuts.
+Across teams, families, and friendships, misunderstandings fade when curiosity replaces defense.
+You do not need to solve every problem shared across a table; presence itself brings relief.
+Over time, steady listeners become trusted anchors because people feel safe speaking plainly.
+Speaking well can impress a room, while listening well can quietly change someone's whole day.`,
+    },
+    {
+      author: "Short Prose",
+      title: "A Morning Bakery on Elm Street",
+      text: `Long before sunrise, amber light spills from the narrow doorway of the corner bakery.
+Trays of sourdough loaves cool along wooden racks while flaky pastries crackle gently nearby.
+The baker dusts flour across a scarred maple counter, moving through steps mastered decades ago.
+Regulars arrive in coats still stiff with morning chill, nodding easily to familiar faces.
+A small brass bell chimes overhead each time someone steps in out of the brisk breeze.
+Brown paper bags warm cold hands as neighbors carry bread home to waking households.
+Even the busiest street softens for a minute around the scent of yeast, butter, and cinnamon.
+By nine o'clock, the early trays stand nearly empty, leaving only crumbs and cheerful banter.
+Craftsmanship built around simple ingredients needs no fancy billboards to earn loyal fans.
+Tomorrow before dawn, the lights will click on again and the quiet routine will repeat.`,
+    },
+    {
+      author: "History Essay",
+      title: "Maps Before Satellites",
+      text: `Centuries before pocket screens showed turning lanes, drawing a map was a daring adventure.
+Surveyors climbed misty peaks carrying heavy brass tripods, glass lenses, and inked ledgers.
+Sailors measured the sun above a rolling horizon to estimate latitude far from familiar coasts.
+Coastlines emerged slowly over generations, stitched together from careful logs and lucky returns.
+Cartographers filled blank corners with compass roses, sea winds, and graceful hand lettering.
+An old map reveals more than geography; it records what a society hoped, feared, and valued.
+Trading routes, mountain passes, and fresh springs mattered far more than sharp straight borders.
+Even today, unfolding a wide paper atlas sparks a curiosity that zooming rarely matches.
+You suddenly notice how close distant valleys sit and how rivers connect entire civilizations.
+Every clean digital line beneath our fingertips stands on centuries of patient human exploration.`,
+    },
+    {
+      author: "Design Essay",
+      title: "The Logic of Clean Design",
+      text: `Good visual design begins long before colors, gradients, or icons enter the canvas.
+It starts by asking what the user truly needs right now and removing anything that gets in the way.
+Generous spacing lets tired eyes scan complex screens without tension or visual clutter.
+Consistent contrast guides attention effortlessly from primary actions down to quiet details.
+Small tactile feedback, such as a crisp hover or smooth transition, makes software feel alive.
+When every button fights for the spotlight, nothing stands out and every choice feels slow.
+Great interfaces borrow from classic typography, using scale and alignment to establish calm order.
+Accessibility is never a bonus layer added at the end; readable text helps everyone alike.
+Users may never pause to admire the grid, yet they instantly feel the ease it creates.
+Restraint separates lasting craft from noisy trends that fade before the season changes.`,
+    },
+    {
+      author: "Culture Essay",
+      title: "Life Around a Wooden Table",
+      text: `In nearly every culture, the strongest memories take shape around a shared dining table.
+Scratches along the oak surface record homework sessions, holiday feasts, and midnight talks.
+Passing warm bread and pouring tea turn strangers into guests within a matter of minutes.
+Phones lose their pull when stories start overlapping and laughter echoes across the chairs.
+Recipes rarely survive only on cards; they live in the hands that season dishes by instinct.
+Even a modest meal feels generous when served with unhurried time and genuine warmth.
+Children learn rhythm, patience, and kindness simply by helping set the plates each evening.
+Seasons mark themselves naturally through crisp apples, fresh herbs, and steaming winter stews.
+Houses change addresses over decades, yet a familiar table brings old traditions right back.
+No luxury compares with sitting among people who know your history and save you a chair.`,
+    },
+    {
+      author: "Travel Essay",
+      title: "First Light Over Desert Canyons",
+      text: `Before dawn, the desert canyon sleeps in shades of indigo, plum, and deep cool slate.
+Silence stretches so wide across the plateau that even a distant breeze sounds surprisingly loud.
+Gradually, a thin ribbon of gold brushes the highest sandstone rim miles across the gorge.
+Color tumbles downward layer by layer, waking bands of ochre, rust, and pale rose stone.
+Dry juniper shrubs release a sharp, clean fragrance as sunlight finally warms the trail.
+Far below, a narrow green ribbon marks the hidden river that carved this valley over ages.
+Watching stone shaped by slow water teaches patience better than any crowded lecture hall.
+Hikers speak in hushed tones, reluctant to break the crisp stillness of the early morning.
+By midday, heat will shimmer above the flats, yet these first minutes remain cool and timeless.
+You carry the memory of that quiet sunrise long after the dust fades from your boots.`,
+    },
+    {
+      author: "Modern Essay",
+      title: "Patience in a Fast Economy",
+      text: `Everything around us promises instant answers, same-day delivery, and effortless shortcuts.
+Speed feels exciting at first, yet worthwhile skills stubbornly refuse to arrive overnight.
+Learning a language, building a product, or mastering an instrument demands quiet repetition.
+Early progress often hides beneath the surface, invisible until months of steady effort align.
+People who chase quick applause frequently quit right before their craft begins to click.
+Those who trust the slow curve find joy in daily improvement rather than fragile perfection.
+Small compounding habits look modest on Tuesday yet transform entire careers within three years.
+Choosing long-term value over sudden hype brings calm clarity to every major decision.
+True confidence comes from knowing you can show up, learn steadily, and outlast setbacks.
+Patience is not passive waiting; it is calm, persistent motion in the right direction.`,
+    },
+    {
+      author: "Music Essay",
+      title: "Inside a Recording Studio",
+      text: `Behind heavy oak doors, padded walls turn city traffic into a soft, distant hush.
+Warm amber lamps glow above an analog console covered in faders, dials, and gentle meters.
+A single brass microphone waits on a tall stand, sensitive enough to catch a quiet breath.
+Musicians gather loosely with worn notebooks, penciling chords and counting bars together.
+The first take carries nervous energy, yet it often hides an unforgettable spark of feeling.
+Engineers listen carefully with closed eyes, balancing space, warmth, and natural dynamics.
+Silence between notes shapes a song just as much as the loudest chorus ever could.
+When the final chord settles naturally, everyone grins through the glass before anyone speaks.
+Hours of tiny adjustments fade behind the finished track, leaving only effortless emotion.
+That invisible teamwork lets a quiet melody travel straight into headphones miles away.`,
+    },
+    {
+      author: "Narrative Prose",
+      title: "Preparing for a Long Journey",
+      text: `The evening before departure always carries an odd blend of calm order and restless excitement.
+A packed backpack rests beside the front door, holding only essentials chosen with careful thought.
+Extra shoes stay in the closet, while a sturdy notebook and spare charger claim prime pockets.
+Checked lists sit on the kitchen table alongside a passport, train pass, and folded rain jacket.
+As night falls, familiar rooms look slightly different, already halfway into memory for a week.
+Friends send brief messages wishing smooth skies, warm coffee, and plenty of good stories.
+Stepping onto an unknown route invites small surprises that no fixed itinerary ever predicts.
+A missed turn can lead straight to a quiet viewpoint or a bakery filled with warm figs.
+Travel strips daily habits down to curiosity, adaptability, and an open pair of eyes.
+Setting the alarm for dawn, you switch off the lamp and smile at the miles waiting ahead.`,
+    },
   ],
 };
 
@@ -1100,11 +1548,83 @@ export const FALLING_WORDS = {
     "արև", "լույս", "ծով", "սար", "քամի", "աստղ", "երազ", "գարուն",
     "հույս", "կրակ", "ձյուն", "ամպ", "գետ", "ծառ", "վարդ", "երգ",
     "խաղ", "արագ", "ճանապարհ", "տիեզերք", "թռիչք", "հաղթանակ",
+    "լուսին", "երկինք", "մոլորակ", "արևածագ", "մայրամուտ", "կայծակ", "ամպրոպ", "փոթորիկ",
+    "մառախուղ", "ծիածան", "անձրև", "կարկուտ", "սառույց", "հով", "զեփյուռ", "աստղագետ",
+    "գալակտիկա", "երկնաքար", "ուղեծիր", "կոմետ", "խավարում", "մթնոլորտ", "հորիզոն", "առավոտ",
+    "երեկո", "գիշեր", "ցերեկ", "կեսօր", "արշալույս", "շող", "ճառագայթ", "խավար",
+    "ջերմություն", "ստվեր", "լեռ", "բլուր", "ձոր", "դաշտ", "անտառ", "մարգագետին",
+    "լիճ", "աղբյուր", "ջրվեժ", "օվկիանոս", "գետակ", "ալիք", "փրփուր", "կղզի",
+    "ափ", "անապատ", "քարանձավ", "ժայռ", "քար", "ավազ", "հող", "հրաբուխ",
+    "կիրճ", "հովիտ", "բարձունք", "գագաթ", "լանջ", "պուրակ", "այգի", "խոտ",
+    "մամուռ", "ծաղիկ", "տերև", "արմատ", "ճյուղ", "բուն", "սերմ", "պտուղ",
+    "կակաչ", "շուշան", "մանուշակ", "երիցուկ", "մեխակ", "ծիրան", "խնձոր", "տանձ",
+    "դեղձ", "սալոր", "նուռ", "խաղող", "ընկույզ", "բալ", "թուզ", "կաղնի",
+    "սոճի", "կեչի", "բարդի", "ուռենի", "նոճի", "եղևնի", "առյուծ", "վագր",
+    "գայլ", "աղվես", "արջ", "եղնիկ", "նապաստակ", "ձի", "հովազ", "փիղ",
+    "կատու", "շուն", "արծիվ", "բազե", "աղավնի", "ծիծեռնակ", "սոխակ", "բու",
+    "կռունկ", "արագիլ", "կարապ", "ձուկ", "դելֆին", "կետ", "թիթեռ", "մեղու",
+    "մրջյուն", "կրիա", "սկյուռ", "ոզնի", "տուն", "սենյակ", "պատուհան", "դուռ",
+    "տանիք", "պատ", "հատակ", "աստիճան", "սեղան", "աթոռ", "հայելի", "ժամացույց",
+    "լամպ", "մոմ", "բանալի", "կողպեք", "գիրք", "տետր", "գրիչ", "մատիտ",
+    "թուղթ", "նամակ", "քարտեզ", "պայուսակ", "բաժակ", "ափսե", "դանակ", "գդալ",
+    "թեյնիկ", "վառարան", "քաղաք", "գյուղ", "փողոց", "հրապարակ", "կամուրջ", "աշտարակ",
+    "թանգարան", "թատրոն", "դպրոց", "համալսարան", "գրադարան", "կայարան", "արահետ", "մարդ",
+    "ընկեր", "բարեկամ", "ընտանիք", "մանկություն", "սեր", "խաղաղություն", "բարություն", "ճշմարտություն",
+    "արդարություն", "ազատություն", "պատիվ", "հպարտություն", "երջանկություն", "թախիծ", "կարոտ", "լռություն",
+    "ներդաշնակություն", "համբերություն", "խիզախություն", "ուժ", "կամք", "հիշողություն", "գաղափար", "միտք",
+    "գիտելիք", "փորձ", "հմտություն", "երևակայություն", "հրաշք", "առեղծված", "երդում", "նպատակ",
+    "հաջողություն", "առաջընթաց", "ապագա", "անցյալ", "ներկա", "ժամանակ", "վայրկյան", "րոպե",
+    "ժամ", "դար", "համակարգիչ", "ծրագիր", "ալգորիթմ", "ցանց", "ազդանշան", "էկրան",
+    "ստեղնաշար", "սենսոր", "մարտկոց", "շարժիչ", "հրթիռ", "արբանյակ", "աստղանավ", "ռոբոտ",
+    "լազեր", "վահան", "ռադար", "մագնիս", "ատոմ", "էներգիա", "լիցք", "արագություն",
+    "ուղղություն", "բեկոր", "պայթյուն", "կրակոց", "հարված", "նշանառություն", "պաշտպանություն", "գրոհ",
+    "զարկերակ", "սպեկտր", "կվանտ", "գրավիտացիա", "օպտիկա", "մեխանիկա", "հոսանք", "երաժշտություն",
+    "մեղեդի", "ռիթմ", "նոտա", "դաշնամուր", "ջութակ", "կիթառ", "շվի", "թմբուկ",
+    "դուդուկ", "քամանչա", "նկար", "կտավ", "վրձին", "գույն", "քանդակ", "ճարտարապետ",
+    "բանաստեղծ", "պատմություն", "հեքիաթ", "բեմ", "սպորտ", "վազք", "լող", "ցատկ",
+    "դարպաս", "գնդակ", "մրցույթ", "մեդալ", "ռեկորդ", "պայծառ", "հանդարտ", "ուժեղ",
+    "թեթև", "խոր", "մաքուր", "ազնիվ", "բարի", "հստակ", "հզոր", "լուսավոր",
+    "անսահման", "անկախ", "առասպել", "կառուցել", "ստեղծել", "երգել", "վազել", "քայլել",
+    "ժպտալ", "լսել", "գրել", "կարդալ", "պայքարել", "երազել", "թռչել", "սիրել",
   ],
   en: [
     "star", "solar", "laser", "orbit", "pulse", "nova", "spark", "comet",
     "drift", "flash", "cyber", "hyper", "swift", "blaze", "storm", "pixel",
     "rocket", "shield", "plasma", "galaxy", "nebula", "vector",
+    "astro", "quasar", "pulsar", "photon", "proton", "neutron", "fusion", "cosmos",
+    "meteor", "asteroid", "eclipse", "zenith", "horizon", "gravity", "aurora", "lunar",
+    "stellar", "module", "beacon", "turret", "thruster", "capsule", "shuttle", "voyager",
+    "portal", "vortex", "matrix", "signal", "cipher", "binary", "neural", "quantum",
+    "optic", "radar", "sonar", "kernel", "thread", "socket", "router", "packet",
+    "syntax", "parser", "branch", "commit", "buffer", "stream", "cookie", "server",
+    "client", "docker", "python", "script", "widget", "canvas", "shader", "render",
+    "vertex", "sprite", "tunnel", "proxy", "memory", "ledger", "cache", "stack",
+    "queue", "cursor", "switch", "toggle", "output", "upload", "ocean", "river",
+    "canyon", "valley", "summit", "meadow", "forest", "desert", "island", "glacier",
+    "tundra", "breeze", "thunder", "shadow", "autumn", "spring", "summer", "winter",
+    "blossom", "willow", "cedar", "spruce", "maple", "quartz", "marble", "copper",
+    "silver", "amber", "coral", "pebble", "ripple", "geyser", "lagoon", "harbor",
+    "cliff", "ridge", "grove", "misty", "frost", "ember", "strike", "charge",
+    "thrust", "impact", "recoil", "burst", "volley", "dodge", "sprint", "glide",
+    "surge", "flick", "boost", "arrow", "blade", "lance", "armor", "guard",
+    "quest", "arena", "combo", "score", "bonus", "power", "speed", "timer",
+    "level", "badge", "crown", "medal", "turbo", "nitro", "sonic", "rapid",
+    "agility", "focus", "reflex", "timing", "bridge", "avenue", "market", "bakery",
+    "garden", "window", "castle", "temple", "museum", "cinema", "studio", "library",
+    "compass", "lantern", "anchor", "voyage", "ticket", "camera", "sketch", "violin",
+    "guitar", "melody", "rhythm", "chorus", "bronze", "pencil", "mirror", "clock",
+    "coffee", "teacup", "candle", "pillow", "blanket", "bottle", "basket", "ladder",
+    "hammer", "wrench", "helmet", "jacket", "wisdom", "courage", "wonder", "spirit",
+    "clarity", "harmony", "balance", "freedom", "justice", "honesty", "respect", "kindness",
+    "patient", "calm", "bright", "steady", "gentle", "brave", "clever", "curious",
+    "vibrant", "humble", "honest", "noble", "fluent", "sharp", "clear", "crisp",
+    "fresh", "quiet", "peace", "dream", "hope", "grace", "mercy", "trust",
+    "truth", "honor", "pride", "depth", "reach", "scale", "craft", "skill",
+    "frequency", "momentum", "synthesis", "velocity", "trajectory", "precision", "algorithm", "encryption",
+    "framework", "interface", "blueprint", "overclock", "afterburn", "hyperdrive", "starlight", "moonlight",
+    "lightning", "whirlwind", "hurricane", "avalanche", "sunbeam", "daybreak", "nightfall", "twilight",
+    "midnight", "adventure", "lighthouse", "milestone", "reflection", "discipline", "resilience", "atmosphere",
+    "navigation", "exploration", "imagination", "productivity", "transparency", "architecture", "constellation", "observatory",
   ],
 };
 
