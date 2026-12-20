@@ -9,7 +9,7 @@ import {
 } from "./data/texts";
 import { THEMES } from "./data/themes";
 import { playKeySound } from "./utils/sound";
-import ThemePicker from "./components/ThemePicker";
+import SettingsMenu from "./components/SettingsMenu";
 import HudTrack from "./components/HudTrack";
 import TypingStage from "./components/TypingStage";
 import ShooterArena from "./components/ShooterArena";
@@ -404,12 +404,9 @@ export default function App() {
             flexShrink: 0,
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <h1 style={{ margin: 0, fontSize: 21, letterSpacing: "0.02em" }}>☀️ HELIOS SPRINT</h1>
-            <ThemePicker currentTheme={themeId} onSelect={handleSelectTheme} />
-          </div>
+          <h1 style={{ margin: 0, fontSize: 21, letterSpacing: "0.02em" }}>☀️ HELIOS SPRINT</h1>
 
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
             <button
               className={`helios-btn ${gameplayMode === "classic" ? "active" : ""}`}
               onClick={() => setGameplayMode("classic")}
@@ -447,38 +444,18 @@ export default function App() {
             <button className="helios-btn" onClick={() => resetRound({ sameText: false })}>
               Նոր փուլ
             </button>
+
+            <SettingsMenu
+              currentTheme={themeId}
+              onSelectTheme={handleSelectTheme}
+              soundEnabled={soundEnabled}
+              onToggleSound={setSoundEnabled}
+              phoneticInput={phoneticInput}
+              onTogglePhonetic={setPhoneticInput}
+              lang={lang}
+            />
           </div>
         </header>
-
-        <div
-          style={{
-            display: "flex",
-            gap: 16,
-            flexWrap: "wrap",
-            fontSize: 12.5,
-            color: "var(--text-muted)",
-            flexShrink: 0,
-          }}
-        >
-          {lang === "hy" && (
-            <label style={{ display: "inline-flex", gap: 6, alignItems: "center", cursor: "pointer" }}>
-              <input
-                type="checkbox"
-                checked={phoneticInput}
-                onChange={(e) => setPhoneticInput(e.target.checked)}
-              />
-              Ֆոնետիկ բուֆեր (sh, ch, gh, dz, ev)
-            </label>
-          )}
-          <label style={{ display: "inline-flex", gap: 6, alignItems: "center", cursor: "pointer" }}>
-            <input
-              type="checkbox"
-              checked={soundEnabled}
-              onChange={(e) => setSoundEnabled(e.target.checked)}
-            />
-            Ձայներ
-          </label>
-        </div>
 
         {gameplayMode === "classic" ? (
           <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 14 }}>
