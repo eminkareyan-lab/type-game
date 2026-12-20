@@ -51,7 +51,7 @@ function pickText(lang, prevItem) {
   return candidates[Math.floor(Math.random() * candidates.length)] || list[0];
 }
 
-function makeEnemyWord(lang, wave, existing = [], forcedKind = null) {
+function makeEnemyWord(lang, wave, existing = [], forcedKind = null, posMap = null) {
   const kind = forcedKind || "normal";
   const basePool = FALLING_WORDS[lang] || FALLING_WORDS.en;
   const used = new Set(existing.map((w) => w.text));
@@ -74,12 +74,16 @@ function makeEnemyWord(lang, wave, existing = [], forcedKind = null) {
   const list = candidates.length ? candidates : pool;
   const text = list[Math.floor(Math.random() * list.length)];
 
-  // Keep pods away from edges & avoid horizontal stacking with topmost pod
   let x = kind === "boss" ? 50 : 16 + Math.random() * 68;
   if (kind !== "boss") {
     for (let attempt = 0; attempt < 5; attempt++) {
       const candidateX = 16 + Math.random() * 68;
-      const crowded = existing.some((w) => w.y < 28 && Math.abs(w.x - candidateX) < 20);
+      const crowded = existing.some((w) => {
+        const live = posMap?.get(w.id);
+        const ly = live ? live.y : w.y;
+        const lx = live ? live.x : w.x;
+        return ly < 28 && Math.abs(lx - candidateX) < 20;
+      });
       if (!crowded) {
         x = candidateX;
         break;
@@ -87,7 +91,6 @@ function makeEnemyWord(lang, wave, existing = [], forcedKind = null) {
     }
   }
 
-  // Calibrated for ~60 dtFactor units/sec (~14-17s fall time on wave 1)
   const speed =
     kind === "boss"
       ? 0.042 + Math.min(0.03, wave * 0.002)
@@ -110,9 +113,7 @@ function chooseSpawnKind(existing, wave, lives, empCharges) {
   if (existing.some((w) => w.kind && w.kind !== "normal" && w.kind !== "boss")) {
     return "normal";
   }
-  const roll = Math.random();
-  if (roll > 0.22) return "normal";
-
+  if (Math.random() > 0.22) return "normal";
   if (lives < 3 && Math.random() < 0.5) return "heal";
   if (empCharges < 3 && Math.random() < 0.52) return "emp";
   return "bomb";
@@ -165,12 +166,15 @@ export default function App() {
   const [lives, setLives] = useState(3);
   const [score, setScore] = useState(0);
   const [wave, setWave] = useState(1);
+  const [shooterStarted, setShooterStarted] = useState(false);
   const [shooterPaused, setShooterPaused] = useState(false);
   const [shooterOver, setShooterOver] = useState(false);
+  const [shooterRoundId, setShooterRoundId] = useState(0);
   const [shooterMaxCombo, setShooterMaxCombo] = useState(0);
   const [shooterDestroyed, setShooterDestroyed] = useState(0);
   const [shooterNewRecord, setShooterNewRecord] = useState(false);
   const [bestShooter, setBestShooter] = useState(loadShooterBest);
+  const [kbWarning, setKbWarning] = useState("");
 
   const [hitSignal, setHitSignal] = useState(null);
   const [bombSignal, setBombSignal] = useState(null);
@@ -178,8 +182,12 @@ export default function App() {
   const [shakeSignal, setShakeSignal] = useState(0);
   const [empCharges, setEmpCharges] = useState(1);
   const [freezeUntil, setFreezeUntil] = useState(0);
+  const [isFrozen, setIsFrozen] = useState(false);
   const [empSignal, setEmpSignal] = useState(0);
 
+  const enemyPosRef = useRef(new Map());
+  const freezeRemainRef = useRef(0);
+  const kbTimerRef = useRef(null);
   const destroyedCountRef = useRef(0);
   const lastEmpMilestoneRef = useRef(0);
   const lastBossWaveRef = useRef(0);
@@ -208,6 +216,29 @@ export default function App() {
     const id = setInterval(() => setNow(Date.now()), 180);
     return () => clearInterval(id);
   }, [gameplayMode, startedAt, finished]);
+
+  // Keep isFrozen state synced with freezeUntil without continuous polling
+  useEffect(() => {
+    if (shooterPaused) return;
+    const rem = freezeUntil - Date.now();
+    if (rem <= 0) {
+      setIsFrozen(false);
+      return;
+    }
+    setIsFrozen(true);
+    const t = setTimeout(() => setIsFrozen(false), rem);
+    return () => clearTimeout(t);
+  }, [freezeUntil, shooterPaused]);
+
+  const showKbWarning = useCallback((msg) => {
+    setKbWarning(msg);
+    if (kbTimerRef.current) clearTimeout(kbTimerRef.current);
+    kbTimerRef.current = setTimeout(() => setKbWarning(""), 2400);
+  }, []);
+
+  useEffect(() => () => {
+    if (kbTimerRef.current) clearTimeout(kbTimerRef.current);
+  }, []);
 
   const cpm = startedAt ? Math.round((typed.length / elapsedSec) * 60) : 0;
   const wpm = Math.round(cpm / 5);
@@ -240,17 +271,26 @@ export default function App() {
 
   // Spawn a Boss word at the start of every 3rd wave
   useEffect(() => {
-    if (gameplayMode !== "shooter" || shooterOver || wave % 3 !== 0) return;
+    if (gameplayMode !== "shooter" || !shooterStarted || shooterOver || wave % 3 !== 0) return;
     if (lastBossWaveRef.current >= wave) return;
     lastBossWaveRef.current = wave;
     setEnemies((prev) => {
       if (prev.some((w) => w.kind === "boss")) return prev;
-      return [...prev, makeEnemyWord(lang, wave, prev, "boss")];
+      const boss = makeEnemyWord(lang, wave, prev, "boss", enemyPosRef.current);
+      enemyPosRef.current.set(boss.id, {
+        x: boss.x,
+        y: boss.y,
+        speed: boss.speed,
+        kind: boss.kind,
+      });
+      return [...prev, boss];
     });
-  }, [gameplayMode, shooterOver, wave, lang]);
+  }, [gameplayMode, shooterStarted, shooterOver, wave, lang]);
 
-  const startShooter = useCallback(
-    (nextLang = lang) => {
+  const setupShooterRound = useCallback(
+    (nextLang, autoStart) => {
+      enemyPosRef.current.clear();
+      freezeRemainRef.current = 0;
       setGameplayMode("shooter");
       setLang(nextLang);
       setLives(3);
@@ -261,10 +301,14 @@ export default function App() {
       setShooterDestroyed(0);
       setShooterNewRecord(false);
       setShooterPaused(false);
-      setLockedWordId(null);
       setShooterOver(false);
+      setShooterStarted(autoStart);
+      setShooterRoundId((n) => n + 1);
+      setLockedWordId(null);
       setEmpCharges(1);
       setFreezeUntil(0);
+      setIsFrozen(false);
+      setKbWarning("");
       setHitSignal(null);
       setBombSignal(null);
       setPickupSignal(null);
@@ -273,20 +317,57 @@ export default function App() {
       lastBossWaveRef.current = 0;
       pendingRef.current = { char: "", at: 0 };
 
-      const first = { ...makeEnemyWord(nextLang, 1, [], "normal"), y: 12 };
+      const first = { ...makeEnemyWord(nextLang, 1, [], "normal"), y: 10 };
+      enemyPosRef.current.set(first.id, {
+        x: first.x,
+        y: first.y,
+        speed: first.speed,
+        kind: first.kind,
+      });
       setEnemies([first]);
-      setTimeout(() => inputRef.current?.focus(), 0);
+      if (autoStart) {
+        setTimeout(() => inputRef.current?.focus(), 0);
+      }
     },
-    [lang]
+    []
   );
 
+  const openShooter = useCallback(
+    (nextLang = lang) => setupShooterRound(nextLang, false),
+    [lang, setupShooterRound]
+  );
+
+  const restartShooterNow = useCallback(
+    () => setupShooterRound(lang, true),
+    [lang, setupShooterRound]
+  );
+
+  const beginShooterPlay = useCallback(() => {
+    setShooterStarted(true);
+    setShooterPaused(false);
+    setTimeout(() => inputRef.current?.focus(), 0);
+  }, []);
+
+  const toggleShooterPause = useCallback(() => {
+    if (shooterOver || !shooterStarted) return;
+    setShooterPaused((prev) => {
+      if (!prev) {
+        freezeRemainRef.current = Math.max(0, freezeUntil - Date.now());
+      } else if (freezeRemainRef.current > 0) {
+        setFreezeUntil(Date.now() + freezeRemainRef.current);
+        freezeRemainRef.current = 0;
+      }
+      return !prev;
+    });
+  }, [shooterOver, shooterStarted, freezeUntil]);
+
   const triggerEmp = useCallback(() => {
-    if (empCharges <= 0 || shooterOver || shooterPaused) return;
+    if (empCharges <= 0 || !shooterStarted || shooterOver || shooterPaused) return;
     setEmpCharges((c) => c - 1);
     setFreezeUntil(Date.now() + 4000);
     setEmpSignal((n) => n + 1);
     playKeySound("emp", combo, soundEnabled);
-  }, [empCharges, shooterOver, shooterPaused, combo, soundEnabled]);
+  }, [empCharges, shooterStarted, shooterOver, shooterPaused, combo, soundEnabled]);
 
   function resetRound({ nextLang = lang, nextMode = mode, sameText = false } = {}) {
     setLang(nextLang);
@@ -302,7 +383,7 @@ export default function App() {
     wonSoundPlayedRef.current = false;
     pendingRef.current = { char: "", at: 0 };
     if (gameplayMode === "shooter") {
-      startShooter(nextLang);
+      openShooter(nextLang);
     } else {
       setTimeout(() => inputRef.current?.focus(), 0);
     }
@@ -391,6 +472,7 @@ export default function App() {
     const nowMs = Date.now();
     const mult = 1 + Math.floor(nextCombo / 10);
     const kind = targetWord.kind || "normal";
+    const targetPos = enemyPosRef.current.get(targetWord.id) || targetWord;
 
     let gained = targetWord.text.length * (kind === "boss" ? 25 : kind === "normal" ? 10 : 15) * mult;
     let cleared = [];
@@ -401,8 +483,8 @@ export default function App() {
         setLives((l) => Math.min(3, l + 1));
         setPickupSignal({
           type: "heal",
-          x: targetWord.x,
-          y: targetWord.y,
+          x: targetPos.x,
+          y: targetPos.y,
           text: "+1 ԿՅԱՆՔ",
           t: nowMs,
         });
@@ -410,8 +492,8 @@ export default function App() {
         gained += 150;
         setPickupSignal({
           type: "heal",
-          x: targetWord.x,
-          y: targetWord.y,
+          x: targetPos.x,
+          y: targetPos.y,
           text: "+150 ԲՈՆՈՒՍ",
           t: nowMs,
         });
@@ -421,8 +503,8 @@ export default function App() {
         empDelta += 1;
         setPickupSignal({
           type: "emp",
-          x: targetWord.x,
-          y: targetWord.y,
+          x: targetPos.x,
+          y: targetPos.y,
           text: "+1 EMP",
           t: nowMs,
         });
@@ -431,23 +513,30 @@ export default function App() {
         setFreezeUntil(nowMs + 3500);
         setPickupSignal({
           type: "emp",
-          x: targetWord.x,
-          y: targetWord.y,
+          x: targetPos.x,
+          y: targetPos.y,
           text: "❄️ ՍԱՌԵՑՈՒՄ!",
           t: nowMs,
         });
       }
     } else if (kind === "bomb") {
-      cleared = enemies.filter((w) => w.id !== targetWord.id && w.y >= 0);
+      cleared = enemies.filter((w) => {
+        if (w.id === targetWord.id) return false;
+        const posY = enemyPosRef.current.get(w.id)?.y ?? w.y;
+        return posY >= 0;
+      });
       const collateralPts = cleared.reduce(
         (sum, w) => sum + w.text.length * (w.kind === "boss" ? 18 : 8) * mult,
         0
       );
       gained += collateralPts;
       setBombSignal({
-        x: targetWord.x,
-        y: targetWord.y,
-        cleared: cleared.map((w) => ({ id: w.id, x: w.x, y: w.y, kind: w.kind })),
+        x: targetPos.x,
+        y: targetPos.y,
+        cleared: cleared.map((w) => {
+          const p = enemyPosRef.current.get(w.id) || w;
+          return { id: w.id, x: p.x, y: p.y, kind: w.kind };
+        }),
         totalPoints: gained,
         t: nowMs,
       });
@@ -472,7 +561,18 @@ export default function App() {
     setScore(nextScore);
     saveShooterProgress(nextScore, nextWave);
 
-    setEnemies(remaining.length ? remaining : [makeEnemyWord(lang, nextWave, [])]);
+    if (remaining.length) {
+      setEnemies(remaining);
+    } else {
+      const replacement = makeEnemyWord(lang, nextWave, [], "normal", enemyPosRef.current);
+      enemyPosRef.current.set(replacement.id, {
+        x: replacement.x,
+        y: replacement.y,
+        speed: replacement.speed,
+        kind: replacement.kind,
+      });
+      setEnemies([replacement]);
+    }
     setLockedWordId(null);
 
     setHitSignal({
@@ -481,15 +581,22 @@ export default function App() {
       kind,
       points: gained,
       mult,
-      x: targetWord.x,
-      y: targetWord.y,
+      x: targetPos.x,
+      y: targetPos.y,
       t: nowMs,
     });
     playKeySound("boom", nextCombo, soundEnabled);
   }
 
   function submitShooterChar(rawChar) {
-    if (shooterOver || shooterPaused || !rawChar) return;
+    if (!shooterStarted || shooterOver || shooterPaused || !rawChar) return;
+
+    // Warn immediately if OS keyboard layout doesn't match the selected language
+    if (lang === "hy" && !phoneticInput && /^[a-z]$/i.test(rawChar)) {
+      showKbWarning("Ստեղնաշարը անգլերեն է — փոխիր ՀԱՅ");
+    } else if (lang === "en" && /^[\u0531-\u058F]$/.test(rawChar)) {
+      showKbWarning("Ստեղնաշարը հայերեն է — փոխիր ENG");
+    }
 
     const lockedEnemy = enemies.find((w) => w.id === lockedWordId);
     const expectedChar = lockedEnemy ? lockedEnemy.text[lockedEnemy.typedCount] || "" : "";
@@ -512,6 +619,7 @@ export default function App() {
       const nextCh = lockedEnemy.text[lockedEnemy.typedCount];
       if (normalized === nextCh) {
         pendingRef.current = { char: "", at: 0 };
+        setKbWarning("");
         const nextCombo = combo + 1;
         const empBonus = calcMilestoneEmp(nextCombo);
         setCombo(nextCombo);
@@ -522,12 +630,13 @@ export default function App() {
           handleDestroyEnemy(lockedEnemy, nextCombo, empBonus);
         } else {
           if (empBonus > 0) setEmpCharges((c) => Math.min(3, c + empBonus));
+          const pos = enemyPosRef.current.get(lockedEnemy.id) || lockedEnemy;
           setHitSignal({
             wordId: lockedEnemy.id,
             destroyed: false,
             kind: lockedEnemy.kind || "normal",
-            x: lockedEnemy.x,
-            y: lockedEnemy.y,
+            x: pos.x,
+            y: pos.y,
             t: Date.now(),
           });
           setEnemies((prev) =>
@@ -544,13 +653,18 @@ export default function App() {
       return;
     }
 
-    // Prioritize closest-to-bottom word matching typed first letter
+    // Prioritize closest-to-bottom word using live enemyPosRef coordinates
     const candidates = enemies
       .filter((w) => w.text[0] === normalized)
-      .sort((a, b) => b.y - a.y);
+      .sort((a, b) => {
+        const ay = enemyPosRef.current.get(a.id)?.y ?? a.y;
+        const by = enemyPosRef.current.get(b.id)?.y ?? b.y;
+        return by - ay;
+      });
 
     if (candidates.length > 0) {
       pendingRef.current = { char: "", at: 0 };
+      setKbWarning("");
       const targetWord = candidates[0];
       const nextCombo = combo + 1;
       const empBonus = calcMilestoneEmp(nextCombo);
@@ -563,12 +677,13 @@ export default function App() {
       } else {
         if (empBonus > 0) setEmpCharges((c) => Math.min(3, c + empBonus));
         setLockedWordId(targetWord.id);
+        const pos = enemyPosRef.current.get(targetWord.id) || targetWord;
         setHitSignal({
           wordId: targetWord.id,
           destroyed: false,
           kind: targetWord.kind || "normal",
-          x: targetWord.x,
-          y: targetWord.y,
+          x: pos.x,
+          y: pos.y,
           t: Date.now(),
         });
         setEnemies((prev) =>
@@ -582,25 +697,24 @@ export default function App() {
     }
   }
 
-  const tickEnemies = useCallback(
-    (dtFactor = 1) => {
-      if (shooterPaused || shooterOver) return;
-      setEnemies((prev) => {
-        const frozen = Date.now() < freezeUntil;
-        const factor = (frozen ? 0.24 : 1) * dtFactor;
-        const moved = prev.map((w) => ({ ...w, y: w.y + w.speed * factor }));
-        const hasBoss = moved.some((w) => w.kind === "boss");
-        const maxCount = hasBoss ? 2 : Math.min(5, 2 + Math.floor(wave / 2));
-        const topMostY = moved.reduce((min, w) => Math.min(min, w.y), 100);
-        if (moved.length < maxCount && topMostY > 24) {
-          const nextKind = chooseSpawnKind(moved, wave, lives, empCharges);
-          moved.push(makeEnemyWord(lang, wave, moved, nextKind));
-        }
-        return moved;
+  // Called by ShooterArena only when a new word is actually needed (not every frame!)
+  const handleRequestSpawn = useCallback(() => {
+    if (!shooterStarted || shooterPaused || shooterOver) return;
+    setEnemies((prev) => {
+      const hasBoss = prev.some((w) => w.kind === "boss");
+      const maxCount = hasBoss ? 2 : Math.min(5, 2 + Math.floor(wave / 2));
+      if (prev.length >= maxCount) return prev;
+      const nextKind = chooseSpawnKind(prev, wave, lives, empCharges);
+      const nextWord = makeEnemyWord(lang, wave, prev, nextKind, enemyPosRef.current);
+      enemyPosRef.current.set(nextWord.id, {
+        x: nextWord.x,
+        y: nextWord.y,
+        speed: nextWord.speed,
+        kind: nextWord.kind,
       });
-    },
-    [lang, wave, freezeUntil, lives, empCharges, shooterPaused, shooterOver]
-  );
+      return [...prev, nextWord];
+    });
+  }, [lang, wave, lives, empCharges, shooterStarted, shooterPaused, shooterOver]);
 
   const handleMissWord = useCallback(
     (wordId) => {
@@ -627,6 +741,7 @@ export default function App() {
       return;
     }
     if (gameplayMode === "shooter") {
+      if (!shooterStarted) return;
       if (e.key === "Escape") {
         e.preventDefault();
         setLockedWordId(null);
@@ -635,7 +750,7 @@ export default function App() {
       }
       if (e.key === "Tab") {
         e.preventDefault();
-        if (!shooterOver) setShooterPaused((p) => !p);
+        toggleShooterPause();
         return;
       }
       if (e.key === "Enter" || e.key === " ") {
@@ -654,7 +769,6 @@ export default function App() {
     else submitShooterChar(ch);
   }
 
-  const isFrozen = Date.now() < freezeUntil;
   const currentShooterBest = bestShooter[lang] || { score: 0, wave: 1 };
 
   return (
@@ -684,7 +798,7 @@ export default function App() {
             </button>
             <button
               className={`helios-btn ${gameplayMode === "shooter" ? "active" : ""}`}
-              onClick={() => startShooter(lang)}
+              onClick={() => openShooter(lang)}
             >
               Կրակոց 🔫
             </button>
@@ -757,7 +871,10 @@ export default function App() {
         ) : (
           <ShooterArena
             words={enemies}
+            enemyPosRef={enemyPosRef}
+            roundId={shooterRoundId}
             lang={lang}
+            phoneticInput={phoneticInput}
             themeId={themeId}
             activeWordId={lockedWordId}
             lives={lives}
@@ -772,16 +889,20 @@ export default function App() {
             empCharges={empCharges}
             empProgress={combo % 15}
             isFrozen={isFrozen}
+            freezeUntil={freezeUntil}
+            started={shooterStarted}
             paused={shooterPaused}
             gameOver={shooterOver}
             soundEnabled={soundEnabled}
+            kbWarning={kbWarning}
             hitSignal={hitSignal}
             bombSignal={bombSignal}
             pickupSignal={pickupSignal}
             shakeSignal={shakeSignal}
             empSignal={empSignal}
+            onStart={beginShooterPlay}
             onTriggerEmp={triggerEmp}
-            onTogglePause={() => setShooterPaused((p) => !p)}
+            onTogglePause={toggleShooterPause}
             onLockWord={(id) => {
               setLockedWordId(id);
               pendingRef.current = { char: "", at: 0 };
@@ -789,9 +910,9 @@ export default function App() {
             inputRef={inputRef}
             onKeyDown={handleKeyDown}
             onChange={handleChange}
-            onRestart={() => startShooter(lang)}
+            onRestart={restartShooterNow}
             onMissWord={handleMissWord}
-            onTickEnemies={tickEnemies}
+            onRequestSpawn={handleRequestSpawn}
           />
         )}
 
