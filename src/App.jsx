@@ -839,15 +839,29 @@ export default function App() {
         </header>
 
         {gameplayMode === "classic" ? (
-          <div
-            style={{
-              flex: 1,
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              gap: 14,
-            }}
-          >
+          <div className="classic-stage-wrap">
+            <style>{`
+              .classic-stage-wrap {
+                flex: 1;
+                align-self: center;
+                width: 100%;
+                max-width: 980px;
+                margin-inline: auto;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 14px;
+                box-sizing: border-box;
+              }
+
+              .classic-stage-wrap > *:not(input):not(style) {
+                width: 100%;
+                margin-inline: auto;
+                box-sizing: border-box;
+              }
+            `}</style>
+
             <HudTrack
               progress={progress}
               cpm={cpm}
