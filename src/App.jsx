@@ -16,6 +16,8 @@ import TypingStage from "./components/TypingStage";
 import ShooterArena from "./components/ShooterArena";
 import ResultModal from "./components/ResultModal";
 
+const WORDS_PER_WAVE = 10;
+
 const BOSS_WORDS = {
   hy: [
     "տիեզերանավ",
@@ -91,12 +93,13 @@ function makeEnemyWord(lang, wave, existing = [], forcedKind = null, posMap = nu
     }
   }
 
+  const waveStep = Math.max(0, wave - 1);
   const speed =
     kind === "boss"
-      ? 0.042 + Math.min(0.03, wave * 0.002)
+      ? Math.min(0.18, 0.044 + waveStep * 0.005)
       : kind !== "normal"
-        ? 0.068 + Math.min(0.07, wave * 0.007) + Math.random() * 0.015
-        : 0.072 + Math.min(0.11, wave * 0.011) + Math.random() * 0.02;
+        ? Math.min(0.32, 0.074 + waveStep * 0.01 + Math.random() * 0.006)
+        : Math.min(0.36, 0.082 + waveStep * 0.012 + Math.random() * 0.008);
 
   return {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -551,7 +554,7 @@ export default function App() {
     const remaining = enemies.filter((w) => !clearedIds.has(w.id));
     const nextDestroyed = destroyedCountRef.current + clearedIds.size;
     destroyedCountRef.current = nextDestroyed;
-    const nextWave = 1 + Math.floor(nextDestroyed / 8);
+    const nextWave = 1 + Math.floor(nextDestroyed / WORDS_PER_WAVE);
     const nextScore = score + gained;
 
     setShooterDestroyed(nextDestroyed);
