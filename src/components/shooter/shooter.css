@@ -494,6 +494,299 @@
     transform: translateY(-1px);
 }
 
+/* --- Falling Word Pods (matching ShooterOverlay aesthetic) --- */
+
+.shooter-arena .shooter-word-slot {
+    position: absolute;
+    top: 0;
+    z-index: 5;
+    will-change: transform;
+    pointer-events: none;
+}
+
+.shooter-arena .shooter-word-slot.kind-heal,
+.shooter-arena .shooter-word-slot.kind-emp,
+.shooter-arena .shooter-word-slot.kind-bomb {
+    z-index: 7;
+}
+
+.shooter-arena .shooter-word-slot.kind-boss {
+    z-index: 8;
+}
+
+.shooter-arena .shooter-word-slot.is-locked {
+    z-index: 11;
+}
+
+.shooter-arena .shooter-word {
+    --pod-color: var(--accent, #f472b6);
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 14px;
+    border-radius: 12px;
+    background: linear-gradient(168deg, rgba(16, 22, 40, 0.92), rgba(8, 12, 24, 0.95));
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 10px 26px rgba(0, 0, 0, 0.42);
+    color: #f8fafc;
+    font-family: "Noto Sans Armenian", "Segoe UI", system-ui, sans-serif;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.35;
+    white-space: nowrap;
+    user-select: none;
+    pointer-events: auto;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+
+.shooter-arena .shooter-word:hover {
+    border-color: color-mix(in srgb, var(--pod-color) 62%, transparent);
+}
+
+.shooter-arena .shooter-word.kind-heal,
+.shooter-arena .shooter-word.kind-emp,
+.shooter-arena .shooter-word.kind-bomb {
+    padding: 13px 16px 8px;
+    background: linear-gradient(168deg,
+            color-mix(in srgb, var(--pod-color) 16%, rgba(14, 20, 38, 0.94)),
+            rgba(8, 12, 24, 0.96));
+    border-color: color-mix(in srgb, var(--pod-color) 52%, transparent);
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, var(--pod-color) 24%, transparent),
+        0 10px 26px rgba(0, 0, 0, 0.45),
+        0 0 18px color-mix(in srgb, var(--pod-color) 18%, transparent);
+}
+
+.shooter-arena .shooter-word.kind-boss {
+    padding: 15px 22px 11px;
+    border-radius: 15px;
+    font-size: 18.5px;
+    font-weight: 800;
+    letter-spacing: 0.055em;
+    background: linear-gradient(168deg,
+            color-mix(in srgb, var(--pod-color) 20%, rgba(18, 22, 38, 0.95)),
+            rgba(9, 12, 24, 0.97));
+    border: 1.5px solid color-mix(in srgb, var(--pod-color) 68%, transparent);
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, var(--pod-color) 32%, transparent),
+        0 14px 34px rgba(0, 0, 0, 0.52),
+        0 0 28px color-mix(in srgb, var(--pod-color) 24%, transparent);
+}
+
+.shooter-arena .shooter-word.is-locked {
+    border-color: var(--pod-color);
+    background: linear-gradient(168deg,
+            color-mix(in srgb, var(--pod-color) 20%, rgba(15, 20, 38, 0.95)),
+            rgba(8, 11, 22, 0.97));
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, var(--pod-color) 32%, transparent),
+        0 14px 32px rgba(0, 0, 0, 0.52),
+        0 0 22px color-mix(in srgb, var(--pod-color) 34%, transparent);
+}
+
+.shooter-arena .shooter-word.is-frozen {
+    border-color: rgba(56, 189, 248, 0.65);
+    background: linear-gradient(168deg, rgba(16, 36, 62, 0.92), rgba(9, 18, 34, 0.96));
+    box-shadow:
+        inset 0 1px 0 rgba(186, 230, 253, 0.25),
+        0 10px 26px rgba(0, 0, 0, 0.44),
+        0 0 18px rgba(56, 189, 248, 0.24);
+}
+
+.shooter-arena .shooter-word.is-danger {
+    border-color: #fb7185;
+    animation: shooterDangerPulse 0.85s ease-in-out infinite alternate;
+}
+
+.shooter-arena .shooter-pod-tag {
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1.25;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--pod-color);
+    background: #0c1224;
+    border: 1px solid color-mix(in srgb, var(--pod-color) 58%, transparent);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.46);
+}
+
+.shooter-arena .shooter-pod-tag.boss {
+    top: -12px;
+    padding: 2.5px 10px;
+    font-size: 10px;
+    letter-spacing: 0.11em;
+}
+
+.shooter-arena .shooter-word-chars {
+    display: inline-flex;
+    align-items: baseline;
+    line-height: 1.35;
+}
+
+.shooter-arena .shooter-char-typed {
+    color: var(--pod-color);
+    opacity: 0.56;
+    text-shadow: 0 0 8px color-mix(in srgb, var(--pod-color) 42%, transparent);
+}
+
+.shooter-arena .shooter-char-next {
+    color: #ffffff;
+    font-weight: 800;
+    padding: 1px 0;
+    border-radius: 3px;
+    background: rgba(244, 114, 182, 0.22);
+    background: color-mix(in srgb, var(--pod-color) 28%, transparent);
+    box-shadow:
+        inset 0 -2px 0 var(--pod-color),
+        0 0 0 2px color-mix(in srgb, var(--pod-color) 16%, transparent);
+    text-shadow: 0 0 10px color-mix(in srgb, var(--pod-color) 72%, transparent);
+}
+
+.shooter-arena .shooter-char-rest {
+    color: #f1f5f9;
+}
+
+.shooter-arena .shooter-reticle {
+    position: absolute;
+    inset: -6px;
+    pointer-events: none;
+    animation: shooterReticlePulse 1.5s ease-in-out infinite;
+}
+
+.shooter-arena .shooter-reticle i {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-style: solid;
+    border-width: 0;
+    border-color: var(--pod-color);
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--pod-color) 65%, transparent));
+}
+
+.shooter-arena .shooter-reticle i:nth-child(1) {
+    top: 0;
+    left: 0;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-top-left-radius: 5px;
+}
+
+.shooter-arena .shooter-reticle i:nth-child(2) {
+    top: 0;
+    right: 0;
+    border-top-width: 2px;
+    border-right-width: 2px;
+    border-top-right-radius: 5px;
+}
+
+.shooter-arena .shooter-reticle i:nth-child(3) {
+    bottom: 0;
+    left: 0;
+    border-bottom-width: 2px;
+    border-left-width: 2px;
+    border-bottom-left-radius: 5px;
+}
+
+.shooter-arena .shooter-reticle i:nth-child(4) {
+    bottom: 0;
+    right: 0;
+    border-bottom-width: 2px;
+    border-right-width: 2px;
+    border-bottom-right-radius: 5px;
+}
+
+.shooter-arena .shooter-word-progress {
+    position: absolute;
+    left: 9px;
+    right: 9px;
+    bottom: 0;
+    height: 2px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.shooter-arena .shooter-word-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--pod-color);
+    box-shadow: 0 0 8px var(--pod-color);
+    transition: width 100ms ease-out;
+}
+
+.shooter-arena .shooter-boss-hp {
+    margin-top: 6px;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.11);
+    overflow: hidden;
+}
+
+.shooter-arena .shooter-boss-hp-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f59e0b, #fde68a);
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+    transition: width 120ms ease-out;
+}
+
+@keyframes shooterReticlePulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.035);
+        opacity: 0.78;
+    }
+}
+
+@keyframes shooterDangerPulse {
+    from {
+        box-shadow:
+            inset 0 1px 0 rgba(251, 113, 133, 0.25),
+            0 10px 26px rgba(0, 0, 0, 0.48),
+            0 0 14px rgba(251, 113, 133, 0.28);
+    }
+
+    to {
+        box-shadow:
+            inset 0 1px 0 rgba(251, 113, 133, 0.45),
+            0 10px 28px rgba(0, 0, 0, 0.52),
+            0 0 26px rgba(251, 113, 133, 0.58);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .shooter-arena .shooter-reticle,
+    .shooter-arena .shooter-word.is-danger {
+        animation: none;
+    }
+}
+
 @media (max-width: 580px) {
     .shooter-modal.is-wide {
         padding: 18px 14px 16px;
@@ -527,5 +820,21 @@
     .shooter-diff-card-play {
         font-size: 11px;
         padding: 6px 6px;
+    }
+
+    .shooter-arena .shooter-word {
+        font-size: 13.5px;
+        padding: 6px 11px;
+    }
+
+    .shooter-arena .shooter-word.kind-heal,
+    .shooter-arena .shooter-word.kind-emp,
+    .shooter-arena .shooter-word.kind-bomb {
+        padding: 12px 13px 7px;
+    }
+
+    .shooter-arena .shooter-word.kind-boss {
+        font-size: 16px;
+        padding: 14px 16px 10px;
     }
 }
