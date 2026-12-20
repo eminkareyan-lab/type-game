@@ -828,7 +828,7 @@ export default function App() {
               className={`helios-btn ${gameplayMode === "shooter" ? "active" : ""}`}
               onClick={() => openShooter(lang)}
             >
-              Կրակոց 🔫
+              Արկադ
             </button>
             <button
               className={`helios-btn ${lang === "hy" ? "active" : ""}`}
