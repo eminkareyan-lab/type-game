@@ -13,6 +13,11 @@
     border-color: rgba(251, 113, 133, 0.44);
 }
 
+.shooter-arena.is-frozen {
+    box-shadow: inset 0 0 95px rgba(56, 189, 248, 0.22);
+    border-color: rgba(125, 211, 252, 0.55);
+}
+
 .shooter-overlay {
     position: absolute;
     inset: 0;
@@ -144,6 +149,89 @@
     width: 18px;
     height: 18px;
 }
+
+/* --- HUD Heart Fill & EMP Pulse Animations --- */
+
+.shooter-arena .shooter-lives-wrap .shooter-life {
+    transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1.4, 0.36, 1), filter 180ms ease;
+    transform-origin: center;
+}
+
+.shooter-arena .shooter-lives-wrap .is-heart-incoming {
+    opacity: 0.22 !important;
+    transform: scale(0.7) !important;
+    filter: grayscale(0.9) !important;
+}
+
+.shooter-arena .shooter-lives-wrap .is-heart-filled {
+    animation: shooterHeartFillPop 640ms cubic-bezier(0.22, 1.48, 0.36, 1) forwards;
+}
+
+.shooter-arena .shooter-lives-wrap.is-heal-wrap-pulse {
+    animation: shooterWrapHealGlow 640ms ease-out;
+}
+
+.shooter-arena .is-emp-pulse {
+    animation: shooterEmpPulsePop 580ms cubic-bezier(0.22, 1.42, 0.36, 1);
+}
+
+@keyframes shooterHeartFillPop {
+    0% {
+        opacity: 0.3;
+        transform: scale(0.72);
+        filter: drop-shadow(0 0 0 rgba(52, 211, 153, 0));
+    }
+
+    42% {
+        opacity: 1;
+        transform: scale(1.52);
+        filter: drop-shadow(0 0 14px rgba(52, 211, 153, 0.95)) brightness(1.38);
+    }
+
+    72% {
+        transform: scale(0.92);
+        filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.6));
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+        filter: drop-shadow(0 0 0 rgba(52, 211, 153, 0));
+    }
+}
+
+@keyframes shooterWrapHealGlow {
+    0% {
+        filter: drop-shadow(0 0 0 rgba(52, 211, 153, 0));
+    }
+
+    35% {
+        filter: drop-shadow(0 0 16px rgba(52, 211, 153, 0.72));
+    }
+
+    100% {
+        filter: drop-shadow(0 0 0 rgba(52, 211, 153, 0));
+    }
+}
+
+@keyframes shooterEmpPulsePop {
+    0% {
+        transform: scale(1);
+        filter: brightness(1);
+    }
+
+    40% {
+        transform: scale(1.18);
+        filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.9)) brightness(1.32);
+    }
+
+    100% {
+        transform: scale(1);
+        filter: brightness(1);
+    }
+}
+
+/* --- Difficulty Grid & Overlay Controls --- */
 
 .shooter-diff-grid {
     display: grid;
@@ -494,7 +582,7 @@
     transform: translateY(-1px);
 }
 
-/* --- Falling Word Pods (matching ShooterOverlay aesthetic) --- */
+/* --- Falling Word Pods --- */
 
 .shooter-arena .shooter-word-slot {
     position: absolute;
@@ -543,7 +631,7 @@
     pointer-events: auto;
     cursor: pointer;
     box-sizing: border-box;
-    transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
 }
 
 .shooter-arena .shooter-word:hover {
@@ -591,13 +679,146 @@
         0 0 22px color-mix(in srgb, var(--pod-color) 34%, transparent);
 }
 
+/* --- Frozen Ice Crystal Casing Around Words --- */
+
 .shooter-arena .shooter-word.is-frozen {
-    border-color: rgba(56, 189, 248, 0.65);
-    background: linear-gradient(168deg, rgba(16, 36, 62, 0.92), rgba(9, 18, 34, 0.96));
+    border-color: rgba(125, 211, 252, 0.85);
+    background: linear-gradient(168deg,
+            rgba(24, 58, 94, 0.92),
+            rgba(10, 26, 48, 0.96));
     box-shadow:
-        inset 0 1px 0 rgba(186, 230, 253, 0.25),
-        0 10px 26px rgba(0, 0, 0, 0.44),
-        0 0 18px rgba(56, 189, 248, 0.24);
+        inset 0 0 14px rgba(186, 230, 253, 0.28),
+        inset 0 1px 0 rgba(240, 249, 255, 0.55),
+        0 10px 26px rgba(0, 0, 0, 0.45),
+        0 0 22px rgba(56, 189, 248, 0.34);
+}
+
+.shooter-arena .shooter-ice-sheen {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.shooter-arena .shooter-ice-sheen::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -60%;
+    width: 48%;
+    height: 180%;
+    background: linear-gradient(90deg,
+            transparent 0%,
+            rgba(224, 242, 254, 0.26) 50%,
+            transparent 100%);
+    transform: rotate(24deg);
+    animation: shooterIceSheen 2.4s ease-in-out infinite;
+}
+
+.shooter-arena .shooter-ice-wing {
+    position: absolute;
+    top: 50%;
+    pointer-events: none;
+    z-index: 0;
+    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.55));
+}
+
+.shooter-arena .shooter-ice-wing.is-left {
+    left: -18px;
+    transform-origin: right center;
+    animation: shooterIceSnapLeft 260ms cubic-bezier(0.22, 1.45, 0.36, 1) forwards;
+}
+
+.shooter-arena .shooter-ice-wing.is-right {
+    right: -18px;
+    transform-origin: left center;
+    animation: shooterIceSnapRight 260ms cubic-bezier(0.22, 1.45, 0.36, 1) forwards;
+}
+
+.shooter-arena .shooter-ice-glint {
+    animation: shooterIceTwinkle 1.6s ease-in-out infinite alternate;
+}
+
+.shooter-arena .shooter-ice-icicles {
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: -9px;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 1;
+    transform-origin: top center;
+    filter: drop-shadow(0 2px 5px rgba(56, 189, 248, 0.48));
+    animation: shooterIcicleGrow 280ms cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+}
+
+@keyframes shooterIceSnapLeft {
+    0% {
+        opacity: 0;
+        transform: translateY(-50%) translateX(8px) scale(0.28);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(-50%) translateX(0) scale(1);
+    }
+}
+
+@keyframes shooterIceSnapRight {
+    0% {
+        opacity: 0;
+        transform: translateY(-50%) translateX(-8px) scale(0.28);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(-50%) translateX(0) scale(1);
+    }
+}
+
+@keyframes shooterIcicleGrow {
+    0% {
+        opacity: 0;
+        transform: scaleY(0.15);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scaleY(1);
+    }
+}
+
+@keyframes shooterIceSheen {
+    0% {
+        transform: translateX(0) rotate(24deg);
+        opacity: 0;
+    }
+
+    18% {
+        opacity: 1;
+    }
+
+    58%,
+    100% {
+        transform: translateX(460%) rotate(24deg);
+        opacity: 0;
+    }
+}
+
+@keyframes shooterIceTwinkle {
+    0% {
+        opacity: 0.3;
+        transform: scale(0.75);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1.15);
+    }
 }
 
 .shooter-arena .shooter-word.is-danger {
@@ -610,6 +831,7 @@
     top: -11px;
     left: 50%;
     transform: translateX(-50%);
+    z-index: 3;
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -635,6 +857,8 @@
 }
 
 .shooter-arena .shooter-word-chars {
+    position: relative;
+    z-index: 2;
     display: inline-flex;
     align-items: baseline;
     line-height: 1.35;
@@ -651,7 +875,6 @@
     font-weight: 800;
     padding: 1px 0;
     border-radius: 3px;
-    background: rgba(244, 114, 182, 0.22);
     background: color-mix(in srgb, var(--pod-color) 28%, transparent);
     box-shadow:
         inset 0 -2px 0 var(--pod-color),
@@ -666,6 +889,7 @@
 .shooter-arena .shooter-reticle {
     position: absolute;
     inset: -6px;
+    z-index: 3;
     pointer-events: none;
     animation: shooterReticlePulse 1.5s ease-in-out infinite;
 }
@@ -717,6 +941,7 @@
     left: 9px;
     right: 9px;
     bottom: 0;
+    z-index: 3;
     height: 2px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
@@ -733,6 +958,8 @@
 }
 
 .shooter-arena .shooter-boss-hp {
+    position: relative;
+    z-index: 2;
     margin-top: 6px;
     width: 100%;
     height: 4px;
@@ -782,7 +1009,15 @@
 @media (prefers-reduced-motion: reduce) {
 
     .shooter-arena .shooter-reticle,
-    .shooter-arena .shooter-word.is-danger {
+    .shooter-arena .shooter-word.is-danger,
+    .shooter-arena .shooter-ice-sheen::after,
+    .shooter-arena .shooter-ice-glint,
+    .shooter-arena .shooter-ice-wing.is-left,
+    .shooter-arena .shooter-ice-wing.is-right,
+    .shooter-arena .shooter-ice-icicles,
+    .shooter-arena .shooter-lives-wrap .is-heart-filled,
+    .shooter-arena .shooter-lives-wrap.is-heal-wrap-pulse,
+    .shooter-arena .is-emp-pulse {
         animation: none;
     }
 }
@@ -836,5 +1071,18 @@
     .shooter-arena .shooter-word.kind-boss {
         font-size: 16px;
         padding: 14px 16px 10px;
+    }
+
+    .shooter-arena .shooter-ice-wing {
+        width: 15px;
+        height: 28px;
+    }
+
+    .shooter-arena .shooter-ice-wing.is-left {
+        left: -13px;
+    }
+
+    .shooter-arena .shooter-ice-wing.is-right {
+        right: -13px;
     }
 }
