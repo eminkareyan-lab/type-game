@@ -268,7 +268,7 @@ export default function App() {
   );
 
   const handleSelectDifficulty = useCallback(
-    (nextDiff) => setupShooterRound(lang, nextDiff, false),
+    (nextDiff) => setupShooterRound(lang, nextDiff, true),
     [lang, setupShooterRound]
   );
 
@@ -281,12 +281,6 @@ export default function App() {
     () => setupShooterRound(lang, shooterDifficulty, true),
     [lang, shooterDifficulty, setupShooterRound]
   );
-
-  const beginShooterPlay = useCallback(() => {
-    setShooterStarted(true);
-    setShooterPaused(false);
-    setTimeout(() => inputRef.current?.focus(), 0);
-  }, []);
 
   const toggleShooterPause = useCallback(() => {
     if (shooterOver || !shooterStarted) return;
@@ -903,7 +897,6 @@ export default function App() {
             pickupSignal={pickupSignal}
             shakeSignal={shakeSignal}
             empSignal={empSignal}
-            onStart={beginShooterPlay}
             onSelectDifficulty={handleSelectDifficulty}
             onQuickSwitchDifficulty={handleQuickSwitchDifficulty}
             onTriggerEmp={triggerEmp}

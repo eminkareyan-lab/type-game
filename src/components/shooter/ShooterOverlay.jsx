@@ -22,7 +22,6 @@ const ShooterOverlay = memo(function ShooterOverlay({
     maxCombo,
     isNewRecord,
     startBtnRef,
-    onStart,
     onSelectDifficulty,
     onQuickSwitchDifficulty,
     onResume,
@@ -47,40 +46,45 @@ const ShooterOverlay = memo(function ShooterOverlay({
                         <div style={{ fontSize: 24, fontWeight: 900, color: "#ffffff" }}>
                             🔫 Կրակոց ռեժիմ
                         </div>
+                        <div className="shooter-modal-subtitle">
+                            Ընտրիր մակարդակը և խաղը միանգամից կսկսվի
+                        </div>
                     </div>
 
-                    <div className="shooter-diff-grid" role="group" aria-label="Ընտրիր բարդությունը">
+                    <div
+                        className="shooter-diff-grid"
+                        role="group"
+                        aria-label="Ընտրիր մակարդակը և սկսիր"
+                    >
                         {DIFFICULTY_ORDER.map((id) => {
                             const cfg = DIFFICULTIES[id];
-                            const isSelected = id === difficulty;
+                            const isLast = id === difficulty;
                             const bestEntry = bestByDifficulty?.[id]?.[lang] || { score: 0, wave: 1 };
                             return (
                                 <button
                                     key={id}
+                                    ref={isLast ? startBtnRef : undefined}
                                     type="button"
-                                    className={`shooter-diff-card ${isSelected ? "is-selected" : ""}`}
-                                    style={
-                                        isSelected
-                                            ? {
-                                                borderColor: cfg.color,
-                                                background: cfg.softBg,
-                                                color: cfg.color,
-                                            }
-                                            : undefined
-                                    }
+                                    className={`shooter-diff-card ${isLast ? "is-last" : ""}`}
+                                    style={{
+                                        "--diff-color": cfg.color,
+                                        "--diff-soft": cfg.softBg,
+                                    }}
                                     onClick={() => onSelectDifficulty?.(id)}
                                 >
-                                    <span className="shooter-diff-card-title" style={{ color: "#f8fafc" }}>
+                                    <span className="shooter-diff-card-title">
                                         <span>{cfg.emoji}</span>
                                         <span>{cfg.labelHy}</span>
                                     </span>
-                                    <span className="shooter-diff-card-en" style={{ color: cfg.color }}>
-                                        {cfg.label}
-                                    </span>
+                                    <span className="shooter-diff-card-en">{cfg.label}</span>
                                     <span className="shooter-diff-card-desc">{cfg.summary}</span>
+                                    <span className="shooter-diff-card-desc">
+                                        👑 Բոսս՝ {cfg.bossEveryWaves}-րդ ալիք
+                                    </span>
                                     <span className="shooter-diff-card-best">
                                         {bestEntry.score > 0 ? `🏆 ${bestEntry.score.toLocaleString()}` : "🏆 —"}
                                     </span>
+                                    <span className="shooter-diff-card-play">▶ Խաղալ</span>
                                 </button>
                             );
                         })}
@@ -110,19 +114,7 @@ const ShooterOverlay = memo(function ShooterOverlay({
                         <span className="shooter-legend-chip">💚 +1 կյանք</span>
                         <span className="shooter-legend-chip">❄️ +1 EMP</span>
                         <span className="shooter-legend-chip">💣 պայթյուն</span>
-                        <span className="shooter-legend-chip">
-                            👑 բոսս ({difficultyCfg.bossEveryWaves}-րդ ալիք)
-                        </span>
                     </div>
-
-                    <button
-                        ref={startBtnRef}
-                        type="button"
-                        className="shooter-start-btn"
-                        onClick={onStart}
-                    >
-                        ▶ Սկսել ({difficultyCfg.labelHy})
-                    </button>
                 </div>
             </div>
         );
@@ -146,6 +138,31 @@ const ShooterOverlay = memo(function ShooterOverlay({
                         <button type="button" className="helios-btn" onClick={onRestart}>
                             Սկսել նորից
                         </button>
+                    </div>
+                    <div className="shooter-diff-pills">
+                        {DIFFICULTY_ORDER.map((id) => {
+                            const cfg = DIFFICULTIES[id];
+                            const isCurrent = id === difficulty;
+                            return (
+                                <button
+                                    key={id}
+                                    type="button"
+                                    className="shooter-diff-pill"
+                                    style={
+                                        isCurrent
+                                            ? {
+                                                borderColor: cfg.color,
+                                                background: cfg.softBg,
+                                                color: cfg.color,
+                                            }
+                                            : undefined
+                                    }
+                                    onClick={() => onQuickSwitchDifficulty?.(id)}
+                                >
+                                    {cfg.emoji} {cfg.labelHy}
+                                </button>
+                            );
+                        })}
                     </div>
                 </div>
             </div>

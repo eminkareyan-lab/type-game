@@ -1,5 +1,11 @@
 .shooter-modal.is-wide {
-    max-width: 500px;
+    max-width: 520px;
+}
+
+.shooter-modal-subtitle {
+    font-size: 12.5px;
+    color: rgba(226, 232, 240, 0.78);
+    margin-top: 4px;
 }
 
 .shooter-diff-badge {
@@ -36,40 +42,54 @@
 .shooter-diff-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    gap: 9px;
     width: 100%;
 }
 
 .shooter-diff-card {
+    --diff-color: #fbbf24;
+    --diff-soft: rgba(251, 191, 36, 0.14);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    padding: 10px 8px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    gap: 5px;
+    padding: 13px 8px 11px;
+    border-radius: 16px;
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
     color: #f8fafc;
     cursor: pointer;
     font-family: inherit;
     text-align: center;
-    transition: transform 120ms ease, border-color 140ms ease, background 140ms ease;
+    transition: transform 130ms ease, border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
 }
 
 .shooter-diff-card:hover {
-    transform: translateY(-1px);
-    background: rgba(255, 255, 255, 0.08);
+    transform: translateY(-2px);
+    border-color: var(--diff-color);
+    background: var(--diff-soft);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
 }
 
-.shooter-diff-card.is-selected {
-    box-shadow: 0 0 0 1px currentColor, 0 8px 20px rgba(0, 0, 0, 0.32);
+.shooter-diff-card:active {
+    transform: translateY(0);
+}
+
+.shooter-diff-card:focus-visible {
+    outline: 2px solid var(--diff-color);
+    outline-offset: 2px;
+}
+
+.shooter-diff-card.is-last {
+    border-color: var(--diff-color);
+    background: var(--diff-soft);
 }
 
 .shooter-diff-card-title {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 800;
     line-height: 1.2;
 }
@@ -79,21 +99,38 @@
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    opacity: 0.72;
+    color: var(--diff-color);
+    opacity: 0.9;
 }
 
 .shooter-diff-card-desc {
     font-size: 10.5px;
     line-height: 1.3;
-    color: rgba(226, 232, 240, 0.78);
+    color: rgba(226, 232, 240, 0.8);
 }
 
 .shooter-diff-card-best {
-    margin-top: 2px;
     font-size: 10.5px;
     font-weight: 700;
     color: #fde68a;
     font-variant-numeric: tabular-nums;
+}
+
+.shooter-diff-card-play {
+    margin-top: 4px;
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 9px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #0b1024;
+    background: var(--diff-color);
+    transition: filter 130ms ease;
+}
+
+.shooter-diff-card:hover .shooter-diff-card-play {
+    filter: brightness(1.08);
 }
 
 .shooter-diff-pills {
@@ -127,7 +164,7 @@
     }
 
     .shooter-diff-card {
-        padding: 8px 5px;
+        padding: 10px 5px 8px;
     }
 
     .shooter-diff-card-title {
@@ -136,5 +173,10 @@
 
     .shooter-diff-card-desc {
         font-size: 9.5px;
+    }
+
+    .shooter-diff-card-play {
+        font-size: 10.5px;
+        padding: 5px 4px;
     }
 }

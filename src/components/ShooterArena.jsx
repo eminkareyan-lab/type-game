@@ -47,7 +47,6 @@ export default function ShooterArena({
     pickupSignal = null,
     shakeSignal = 0,
     empSignal = 0,
-    onStart,
     onSelectDifficulty,
     onQuickSwitchDifficulty,
     onTriggerEmp,
@@ -122,7 +121,8 @@ export default function ShooterArena({
         onMissWord,
         onRequestSpawn,
         onLockWord,
-        onStart,
+        onSelectDifficulty,
+        onQuickSwitchDifficulty,
         onRestart,
         onTriggerEmp,
         onTogglePause,
@@ -131,7 +131,8 @@ export default function ShooterArena({
         onMissWord,
         onRequestSpawn,
         onLockWord,
-        onStart,
+        onSelectDifficulty,
+        onQuickSwitchDifficulty,
         onRestart,
         onTriggerEmp,
         onTogglePause,
@@ -193,12 +194,27 @@ export default function ShooterArena({
         [inputRef]
     );
 
-    const handleStartClick = useCallback(() => {
-        playArcadeTone("start", stateRef.current.soundEnabled);
-        if (callbacksRef.current.onStart) callbacksRef.current.onStart();
-        else callbacksRef.current.onRestart?.();
-        setTimeout(() => inputRef?.current?.focus(), 0);
-    }, [inputRef]);
+    const handleSelectDifficultyClick = useCallback(
+        (id) => {
+            playArcadeTone("start", stateRef.current.soundEnabled);
+            callbacksRef.current.onSelectDifficulty?.(id);
+            setTimeout(() => inputRef?.current?.focus(), 0);
+        },
+        [inputRef]
+    );
+
+    const handleQuickSwitchClick = useCallback(
+        (id) => {
+            playArcadeTone("start", stateRef.current.soundEnabled);
+            if (callbacksRef.current.onQuickSwitchDifficulty) {
+                callbacksRef.current.onQuickSwitchDifficulty(id);
+            } else {
+                callbacksRef.current.onSelectDifficulty?.(id);
+            }
+            setTimeout(() => inputRef?.current?.focus(), 0);
+        },
+        [inputRef]
+    );
 
     const handleRestartClick = useCallback(() => {
         playArcadeTone("start", stateRef.current.soundEnabled);
@@ -1008,9 +1024,8 @@ export default function ShooterArena({
                 maxCombo={maxCombo}
                 isNewRecord={isNewRecord}
                 startBtnRef={startBtnRef}
-                onStart={handleStartClick}
-                onSelectDifficulty={onSelectDifficulty}
-                onQuickSwitchDifficulty={onQuickSwitchDifficulty}
+                onSelectDifficulty={handleSelectDifficultyClick}
+                onQuickSwitchDifficulty={handleQuickSwitchClick}
                 onResume={handlePauseClick}
                 onRestart={handleRestartClick}
             />
