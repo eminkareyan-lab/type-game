@@ -141,7 +141,7 @@ export default function ShooterArena({
     const lockedWord = words.find((w) => w.id === activeWordId) || null;
     const muzzleColor = lockedWord
         ? KIND_META[lockedWord.kind]?.color || accentRef.current
-        : accentRef.current;
+        : difficultyCfg.color;
 
     const pushParticles = (list) => {
         const arr = particlesRef.current;
@@ -696,14 +696,15 @@ export default function ShooterArena({
             ctx.clearRect(0, 0, w, h);
 
             const horizonY = h * 0.72;
-            ctx.strokeStyle = frozen ? "rgba(56, 189, 248, 0.14)" : "rgba(148, 163, 184, 0.08)";
+            ctx.strokeStyle = frozen ? "rgba(56, 189, 248, 0.14)" : cfg.gridColor;
             ctx.lineWidth = 1;
             ctx.beginPath();
             for (let i = -5; i <= 5; i++) {
                 ctx.moveTo(w * 0.5 + i * (w * 0.06), horizonY);
                 ctx.lineTo(w * 0.5 + i * (w * 0.145), h);
             }
-            const gridPhase = (now * (frozen ? 0.00007 : st.paused ? 0 : 0.00024)) % 0.25;
+            const gridPhase =
+                (now * (frozen ? 0.00007 : st.paused ? 0 : 0.00024 * cfg.starSpeedMult)) % 0.25;
             for (let r = 0; r < 4; r++) {
                 const p = (r / 4 + gridPhase) % 1;
                 const gy = horizonY + p * p * (h - horizonY);
@@ -712,7 +713,8 @@ export default function ShooterArena({
             }
             ctx.stroke();
 
-            const starBoost = !st.started ? 0.5 : 1 + Math.min(1.8, (st.wave - 1) * 0.18);
+            const starBoost =
+                (!st.started ? 0.5 : 1 + Math.min(1.8, (st.wave - 1) * 0.18)) * cfg.starSpeedMult;
             for (let i = 0; i < starsRef.current.length; i++) {
                 const s = starsRef.current[i];
                 if (!st.paused) {
@@ -727,7 +729,9 @@ export default function ShooterArena({
                 ctx.fillStyle = frozen
                     ? `rgba(186, 230, 253, ${a.toFixed(2)})`
                     : `rgba(241, 245, 249, ${a.toFixed(2)})`;
-                ctx.fillRect(s.x, s.y, s.size, s.speed > 0.65 && st.started && !frozen ? s.size + 3 : s.size);
+                const streak =
+                    st.started && !frozen && (cfg.id === "hard" ? s.speed > 0.4 : s.speed > 0.65);
+                ctx.fillRect(s.x, s.y, s.size, streak ? s.size + (cfg.id === "hard" ? 6 : 3) : s.size);
             }
 
             if (lockedPos && activePlay) {
@@ -879,6 +883,7 @@ export default function ShooterArena({
     return (
         <div
             ref={arenaRef}
+            data-difficulty={difficulty}
             className={[
                 "shooter-arena",
                 isFrozen ? "is-frozen" : "",

@@ -5,6 +5,7 @@ import { CHAR_TO_KEY, DIGRAPH_MAP, PHONETIC_MAP, TEXTS } from "./data/texts";
 import {
   WORDS_PER_WAVE,
   chooseSpawnKind,
+  createInitialEnemies,
   getDifficultyConfig,
   getMaxActiveWords,
   loadSavedDifficulty,
@@ -246,17 +247,8 @@ export default function App() {
     lastBossWaveRef.current = 0;
     pendingRef.current = { char: "", at: 0 };
 
-    const first = {
-      ...makeEnemyWord(nextLang, 1, [], "normal", null, cfg.id),
-      y: 10,
-    };
-    enemyPosRef.current.set(first.id, {
-      x: first.x,
-      y: first.y,
-      speed: first.speed,
-      kind: first.kind,
-    });
-    setEnemies([first]);
+    const initialEnemies = createInitialEnemies(nextLang, cfg.id, enemyPosRef.current);
+    setEnemies(initialEnemies);
     if (autoStart) {
       setTimeout(() => inputRef.current?.focus(), 0);
     }
@@ -428,10 +420,12 @@ export default function App() {
     );
     let cleared = [];
     let empDelta = empBonusFromMilestone;
+    let nextLives = lives;
 
     if (kind === "heal") {
       if (lives < difficultyCfg.lives) {
-        setLives((l) => Math.min(difficultyCfg.lives, l + 1));
+        nextLives = Math.min(difficultyCfg.lives, lives + 1);
+        setLives(nextLives);
         setPickupSignal({
           type: "heal",
           x: targetPos.x,
@@ -497,6 +491,7 @@ export default function App() {
       setShakeSignal((n) => n + 1);
     }
 
+    const empAfterDelta = Math.min(difficultyCfg.maxEmp, empCharges + empDelta);
     if (empDelta > 0) {
       setEmpCharges((c) => Math.min(difficultyCfg.maxEmp, c + empDelta));
     }
@@ -515,25 +510,41 @@ export default function App() {
     setScore(nextScore);
     saveShooterProgress(nextScore, nextWave);
 
-    if (remaining.length) {
-      setEnemies(remaining);
-    } else {
+    const nextEnemies = [...remaining];
+    const hasBossLeft = nextEnemies.some((w) => w.kind === "boss");
+    const targetMin = hasBossLeft
+      ? Math.min(difficultyCfg.minActiveWords, difficultyCfg.bossMaxWords)
+      : difficultyCfg.minActiveWords;
+
+    let spawnIdx = 0;
+    while (nextEnemies.length < targetMin) {
+      const nextKind = chooseSpawnKind(
+        nextEnemies,
+        nextWave,
+        nextLives,
+        empAfterDelta,
+        shooterDifficulty
+      );
       const replacement = makeEnemyWord(
         lang,
         nextWave,
-        [],
-        "normal",
+        nextEnemies,
+        nextKind,
         enemyPosRef.current,
         shooterDifficulty
       );
+      replacement.y = -5 - spawnIdx * 10;
+      spawnIdx += 1;
       enemyPosRef.current.set(replacement.id, {
         x: replacement.x,
         y: replacement.y,
         speed: replacement.speed,
         kind: replacement.kind,
       });
-      setEnemies([replacement]);
+      nextEnemies.push(replacement);
     }
+
+    setEnemies(nextEnemies);
     setLockedWordId(null);
 
     setHitSignal({
