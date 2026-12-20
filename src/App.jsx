@@ -160,7 +160,6 @@ export default function App() {
     }
   });
 
-  // Shooter state
   const [enemies, setEnemies] = useState([]);
   const [lockedWordId, setLockedWordId] = useState(null);
   const [lives, setLives] = useState(3);
@@ -217,7 +216,6 @@ export default function App() {
     return () => clearInterval(id);
   }, [gameplayMode, startedAt, finished]);
 
-  // Keep isFrozen state synced with freezeUntil without continuous polling
   useEffect(() => {
     if (shooterPaused) return;
     const rem = freezeUntil - Date.now();
@@ -236,9 +234,12 @@ export default function App() {
     kbTimerRef.current = setTimeout(() => setKbWarning(""), 2400);
   }, []);
 
-  useEffect(() => () => {
-    if (kbTimerRef.current) clearTimeout(kbTimerRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (kbTimerRef.current) clearTimeout(kbTimerRef.current);
+    },
+    []
+  );
 
   const cpm = startedAt ? Math.round((typed.length / elapsedSec) * 60) : 0;
   const wpm = Math.round(cpm / 5);
@@ -269,7 +270,6 @@ export default function App() {
     });
   }, [finished, startedAt, cpm, lang, combo, soundEnabled]);
 
-  // Spawn a Boss word at the start of every 3rd wave
   useEffect(() => {
     if (gameplayMode !== "shooter" || !shooterStarted || shooterOver || wave % 3 !== 0) return;
     if (lastBossWaveRef.current >= wave) return;
@@ -287,50 +287,47 @@ export default function App() {
     });
   }, [gameplayMode, shooterStarted, shooterOver, wave, lang]);
 
-  const setupShooterRound = useCallback(
-    (nextLang, autoStart) => {
-      enemyPosRef.current.clear();
-      freezeRemainRef.current = 0;
-      setGameplayMode("shooter");
-      setLang(nextLang);
-      setLives(3);
-      setScore(0);
-      setWave(1);
-      setCombo(0);
-      setShooterMaxCombo(0);
-      setShooterDestroyed(0);
-      setShooterNewRecord(false);
-      setShooterPaused(false);
-      setShooterOver(false);
-      setShooterStarted(autoStart);
-      setShooterRoundId((n) => n + 1);
-      setLockedWordId(null);
-      setEmpCharges(1);
-      setFreezeUntil(0);
-      setIsFrozen(false);
-      setKbWarning("");
-      setHitSignal(null);
-      setBombSignal(null);
-      setPickupSignal(null);
-      destroyedCountRef.current = 0;
-      lastEmpMilestoneRef.current = 0;
-      lastBossWaveRef.current = 0;
-      pendingRef.current = { char: "", at: 0 };
+  const setupShooterRound = useCallback((nextLang, autoStart) => {
+    enemyPosRef.current.clear();
+    freezeRemainRef.current = 0;
+    setGameplayMode("shooter");
+    setLang(nextLang);
+    setLives(3);
+    setScore(0);
+    setWave(1);
+    setCombo(0);
+    setShooterMaxCombo(0);
+    setShooterDestroyed(0);
+    setShooterNewRecord(false);
+    setShooterPaused(false);
+    setShooterOver(false);
+    setShooterStarted(autoStart);
+    setShooterRoundId((n) => n + 1);
+    setLockedWordId(null);
+    setEmpCharges(1);
+    setFreezeUntil(0);
+    setIsFrozen(false);
+    setKbWarning("");
+    setHitSignal(null);
+    setBombSignal(null);
+    setPickupSignal(null);
+    destroyedCountRef.current = 0;
+    lastEmpMilestoneRef.current = 0;
+    lastBossWaveRef.current = 0;
+    pendingRef.current = { char: "", at: 0 };
 
-      const first = { ...makeEnemyWord(nextLang, 1, [], "normal"), y: 10 };
-      enemyPosRef.current.set(first.id, {
-        x: first.x,
-        y: first.y,
-        speed: first.speed,
-        kind: first.kind,
-      });
-      setEnemies([first]);
-      if (autoStart) {
-        setTimeout(() => inputRef.current?.focus(), 0);
-      }
-    },
-    []
-  );
+    const first = { ...makeEnemyWord(nextLang, 1, [], "normal"), y: 10 };
+    enemyPosRef.current.set(first.id, {
+      x: first.x,
+      y: first.y,
+      speed: first.speed,
+      kind: first.kind,
+    });
+    setEnemies([first]);
+    if (autoStart) {
+      setTimeout(() => inputRef.current?.focus(), 0);
+    }
+  }, []);
 
   const openShooter = useCallback(
     (nextLang = lang) => setupShooterRound(nextLang, false),
@@ -474,7 +471,8 @@ export default function App() {
     const kind = targetWord.kind || "normal";
     const targetPos = enemyPosRef.current.get(targetWord.id) || targetWord;
 
-    let gained = targetWord.text.length * (kind === "boss" ? 25 : kind === "normal" ? 10 : 15) * mult;
+    let gained =
+      targetWord.text.length * (kind === "boss" ? 25 : kind === "normal" ? 10 : 15) * mult;
     let cleared = [];
     let empDelta = empBonusFromMilestone;
 
@@ -591,7 +589,6 @@ export default function App() {
   function submitShooterChar(rawChar) {
     if (!shooterStarted || shooterOver || shooterPaused || !rawChar) return;
 
-    // Warn immediately if OS keyboard layout doesn't match the selected language
     if (lang === "hy" && !phoneticInput && /^[a-z]$/i.test(rawChar)) {
       showKbWarning("Ստեղնաշարը անգլերեն է — փոխիր ՀԱՅ");
     } else if (lang === "en" && /^[\u0531-\u058F]$/.test(rawChar)) {
@@ -653,7 +650,6 @@ export default function App() {
       return;
     }
 
-    // Prioritize closest-to-bottom word using live enemyPosRef coordinates
     const candidates = enemies
       .filter((w) => w.text[0] === normalized)
       .sort((a, b) => {
@@ -697,7 +693,6 @@ export default function App() {
     }
   }
 
-  // Called by ShooterArena only when a new word is actually needed (not every frame!)
   const handleRequestSpawn = useCallback(() => {
     if (!shooterStarted || shooterPaused || shooterOver) return;
     setEnemies((prev) => {
@@ -841,7 +836,15 @@ export default function App() {
         </header>
 
         {gameplayMode === "classic" ? (
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 14 }}>
+          <div
+            style={{
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              gap: 14,
+            }}
+          >
             <HudTrack
               progress={progress}
               cpm={cpm}
