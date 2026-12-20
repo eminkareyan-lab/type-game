@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import "./index.css";
 import {
   CHAR_TO_KEY,
@@ -522,6 +523,7 @@ export default function App() {
           />
         )}
       </div>
+      <Analytics />
     </main>
   );
 }
