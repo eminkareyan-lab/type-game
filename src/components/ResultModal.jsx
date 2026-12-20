@@ -1,12 +1,41 @@
 export default function ResultModal({
     cpm,
-    wpm,
+    elapsedSec,
     accuracy,
     maxCombo,
     isNewRecord,
     onRetry,
     onNext,
 }) {
+    const formattedTime = `${elapsedSec.toFixed(1)} վ`;
+
+    const stats = [
+        {
+            label: "Տառ / րոպե",
+            sub: "CPM",
+            value: cpm,
+            color: "var(--accent)",
+        },
+        {
+            label: "Ժամանակ",
+            sub: "Ավարտելու տևողությունը",
+            value: formattedTime,
+            color: "var(--success)",
+        },
+        {
+            label: "Ճշգրտություն",
+            sub: "Ճիշտ տառեր",
+            value: `${accuracy}%`,
+            color: "var(--text-main)",
+        },
+        {
+            label: "Անսխալ շարք",
+            sub: "Ամենաերկար կոմբոն",
+            value: `${maxCombo}x`,
+            color: "var(--accent)",
+        },
+    ];
+
     return (
         <div
             style={{
@@ -25,7 +54,7 @@ export default function ResultModal({
                 className="glass-panel"
                 style={{
                     width: "100%",
-                    maxWidth: 420,
+                    maxWidth: 440,
                     padding: 24,
                     display: "flex",
                     flexDirection: "column",
@@ -38,30 +67,32 @@ export default function ResultModal({
                 </div>
 
                 <div
-                    className="mono"
                     style={{
                         display: "grid",
                         gridTemplateColumns: "repeat(2, 1fr)",
                         gap: 10,
-                        fontSize: 14,
                     }}
                 >
-                    <div className="glass-panel" style={{ padding: 10 }}>
-                        <div style={{ fontSize: 11, color: "var(--text-muted)" }}>CPM</div>
-                        <strong style={{ fontSize: 20, color: "var(--accent)" }}>{cpm}</strong>
-                    </div>
-                    <div className="glass-panel" style={{ padding: 10 }}>
-                        <div style={{ fontSize: 11, color: "var(--text-muted)" }}>WPM</div>
-                        <strong style={{ fontSize: 20, color: "var(--success)" }}>{wpm}</strong>
-                    </div>
-                    <div className="glass-panel" style={{ padding: 10 }}>
-                        <div style={{ fontSize: 11, color: "var(--text-muted)" }}>ՃՇԳՐՏՈՒԹՅՈՒՆ</div>
-                        <strong style={{ fontSize: 20 }}>{accuracy}%</strong>
-                    </div>
-                    <div className="glass-panel" style={{ padding: 10 }}>
-                        <div style={{ fontSize: 11, color: "var(--text-muted)" }}>MAX COMBO</div>
-                        <strong style={{ fontSize: 20, color: "var(--accent)" }}>{maxCombo}x</strong>
-                    </div>
+                    {stats.map((s) => (
+                        <div
+                            key={s.label}
+                            className="glass-panel"
+                            style={{
+                                padding: "12px 10px",
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: 4,
+                            }}
+                        >
+                            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-main)" }}>
+                                {s.label}
+                            </div>
+                            <strong className="mono" style={{ fontSize: 22, color: s.color }}>
+                                {s.value}
+                            </strong>
+                            <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{s.sub}</div>
+                        </div>
+                    ))}
                 </div>
 
                 <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>

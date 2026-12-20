@@ -513,7 +513,7 @@ export default function App() {
         {finished && (
           <ResultModal
             cpm={cpm}
-            wpm={wpm}
+            elapsedSec={elapsedSec}
             accuracy={accuracy}
             maxCombo={maxCombo}
             isNewRecord={newRecordFlag}
