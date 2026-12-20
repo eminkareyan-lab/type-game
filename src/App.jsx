@@ -799,16 +799,22 @@ export default function App() {
         <header
           style={{
             display: "flex",
-            justifyContent: "space-between",
+            justifyContent: "center",
             alignItems: "center",
             gap: 10,
             flexWrap: "wrap",
             flexShrink: 0,
           }}
         >
-          <h1 style={{ margin: 0, fontSize: 21, letterSpacing: "0.02em" }}>☀️ HELIOS SPRINT</h1>
-
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+          <div
+            style={{
+              display: "flex",
+              gap: 6,
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
             <button
               className={`helios-btn ${gameplayMode === "classic" ? "active" : ""}`}
               onClick={() => {

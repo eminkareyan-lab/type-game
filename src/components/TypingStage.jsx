@@ -105,6 +105,44 @@ export default function TypingStage({
             }}
         >
             <style>{`
+        .helios-meta-bar {
+          display: grid;
+          grid-template-columns: minmax(84px, 1fr) auto minmax(84px, 1fr);
+          align-items: center;
+          gap: 12px;
+          padding: 0 4px;
+          width: 100%;
+          box-sizing: border-box;
+        }
+        .helios-meta-title {
+          grid-column: 2;
+          text-align: center;
+          font-size: 18px;
+          line-height: 1.35;
+          letter-spacing: 0.01em;
+        }
+        .helios-meta-line {
+          grid-column: 3;
+          justify-self: end;
+          color: var(--text-muted, #94a3b8);
+          font-size: 12.5px;
+          white-space: nowrap;
+        }
+        @media (max-width: 640px) {
+          .helios-meta-bar {
+            grid-template-columns: 1fr;
+            justify-items: center;
+            gap: 4px;
+          }
+          .helios-meta-title {
+            grid-column: 1;
+            font-size: 16.5px;
+          }
+          .helios-meta-line {
+            grid-column: 1;
+            justify-self: center;
+          }
+        }
         .helios-stage-scroll {
           scrollbar-width: thin;
           scrollbar-color: var(--accent-soft, rgba(244, 114, 182, 0.35)) transparent;
@@ -125,20 +163,8 @@ export default function TypingStage({
         }
       `}</style>
 
-            <div
-                style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: 12,
-                    padding: "0 4px",
-                    fontSize: 13.5,
-                    flexWrap: "wrap",
-                    width: "100%",
-                    boxSizing: "border-box",
-                }}
-            >
-                <div>
+            <div className="helios-meta-bar">
+                <div className="helios-meta-title">
                     {author && (
                         <span style={{ color: "var(--accent, #f472b6)", fontWeight: 700 }}>
                             {author}
@@ -154,14 +180,7 @@ export default function TypingStage({
                     )}
                 </div>
 
-                <div
-                    className="mono"
-                    style={{
-                        color: "var(--text-muted, #94a3b8)",
-                        fontSize: 12.5,
-                        flexShrink: 0,
-                    }}
-                >
+                <div className="mono helios-meta-line">
                     Տող {activeLineIndex + 1} / {lines.length}
                 </div>
             </div>
