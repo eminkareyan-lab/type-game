@@ -16,29 +16,110 @@ import TypingStage from "./components/TypingStage";
 import ShooterArena from "./components/ShooterArena";
 import ResultModal from "./components/ResultModal";
 
+const BOSS_WORDS = {
+  hy: [
+    "տիեզերանավ",
+    "աստղաբույլ",
+    "արեգակնային",
+    "ճառագայթում",
+    "լուսարձակում",
+    "հրավառություն",
+    "գալակտիկա",
+    "մոլորակային",
+    "կայծակնային",
+    "երկնաքարեր",
+    "հրթիռակայան",
+    "աստղադիտակ",
+  ],
+  en: [
+    "constellation",
+    "supernova",
+    "interstellar",
+    "hyperdrive",
+    "thunderbolt",
+    "singularity",
+    "luminosity",
+    "astrophysics",
+    "chronosphere",
+    "starbreaker",
+  ],
+};
+
 function pickText(lang, prevItem) {
   const list = TEXTS[lang];
   const candidates = list.filter((t) => t.text !== prevItem?.text);
   return candidates[Math.floor(Math.random() * candidates.length)] || list[0];
 }
 
-function makeEnemyWord(lang, wave, existing = []) {
-  const pool = FALLING_WORDS[lang] || FALLING_WORDS.en;
+function makeEnemyWord(lang, wave, existing = [], forcedKind = null) {
+  const kind = forcedKind || "normal";
+  const basePool = FALLING_WORDS[lang] || FALLING_WORDS.en;
   const used = new Set(existing.map((w) => w.text));
+
+  let pool = basePool;
+  if (kind === "boss") {
+    pool = BOSS_WORDS[lang] || BOSS_WORDS.en;
+  } else if (kind !== "normal") {
+    const shortWords = basePool.filter((w) => w.length >= 2 && w.length <= 5);
+    if (shortWords.length) pool = shortWords;
+  }
+
   const candidates = pool.filter((w) => !used.has(w));
-  const text = (candidates.length ? candidates : pool)[
-    Math.floor(Math.random() * (candidates.length ? candidates.length : pool.length))
-  ];
-  const x = 14 + Math.random() * 72;
-  const speed = 0.22 + Math.min(0.65, wave * 0.045) + Math.random() * 0.12;
+  const list = candidates.length ? candidates : pool;
+  const text = list[Math.floor(Math.random() * list.length)];
+
+  // Keep pods away from edges & avoid horizontal stacking with topmost pod
+  let x = kind === "boss" ? 50 : 16 + Math.random() * 68;
+  if (kind !== "boss") {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const candidateX = 16 + Math.random() * 68;
+      const crowded = existing.some((w) => w.y < 22 && Math.abs(w.x - candidateX) < 18);
+      if (!crowded) {
+        x = candidateX;
+        break;
+      }
+    }
+  }
+
+  const speed =
+    kind === "boss"
+      ? 0.08 + Math.min(0.05, wave * 0.004)
+      : kind !== "normal"
+        ? 0.19 + Math.min(0.28, wave * 0.02) + Math.random() * 0.05
+        : 0.17 + Math.min(0.46, wave * 0.032) + Math.random() * 0.07;
+
   return {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     text,
     typedCount: 0,
     x,
-    y: 8,
+    y: kind === "boss" ? 5 : -5,
     speed,
+    kind,
   };
+}
+
+function chooseSpawnKind(existing, wave, lives, empCharges) {
+  if (existing.some((w) => w.kind && w.kind !== "normal" && w.kind !== "boss")) {
+    return "normal";
+  }
+  const roll = Math.random();
+  if (roll > (wave >= 2 ? 0.18 : 0.13)) return "normal";
+
+  if (lives < 3 && Math.random() < 0.48) return "heal";
+  if (empCharges < 3 && Math.random() < 0.52) return "emp";
+  return "bomb";
+}
+
+function loadShooterBest() {
+  try {
+    return JSON.parse(
+      localStorage.getItem("helios_shooter_best") ||
+      '{"hy":{"score":0,"wave":1},"en":{"score":0,"wave":1}}'
+    );
+  } catch {
+    return { hy: { score: 0, wave: 1 }, en: { score: 0, wave: 1 } };
+  }
 }
 
 export default function App() {
@@ -71,20 +152,30 @@ export default function App() {
     }
   });
 
+  // Shooter state
   const [enemies, setEnemies] = useState([]);
   const [lockedWordId, setLockedWordId] = useState(null);
   const [lives, setLives] = useState(3);
   const [score, setScore] = useState(0);
   const [wave, setWave] = useState(1);
+  const [shooterPaused, setShooterPaused] = useState(false);
   const [shooterOver, setShooterOver] = useState(false);
+  const [shooterMaxCombo, setShooterMaxCombo] = useState(0);
+  const [shooterDestroyed, setShooterDestroyed] = useState(0);
+  const [shooterNewRecord, setShooterNewRecord] = useState(false);
+  const [bestShooter, setBestShooter] = useState(loadShooterBest);
+
   const [hitSignal, setHitSignal] = useState(null);
+  const [bombSignal, setBombSignal] = useState(null);
+  const [pickupSignal, setPickupSignal] = useState(null);
   const [shakeSignal, setShakeSignal] = useState(0);
   const [empCharges, setEmpCharges] = useState(0);
   const [freezeUntil, setFreezeUntil] = useState(0);
   const [empSignal, setEmpSignal] = useState(0);
+
   const destroyedCountRef = useRef(0);
   const lastEmpMilestoneRef = useRef(0);
-
+  const lastBossWaveRef = useRef(0);
   const inputRef = useRef(null);
   const pendingRef = useRef({ char: "", at: 0 });
   const wonSoundPlayedRef = useRef(false);
@@ -140,6 +231,17 @@ export default function App() {
     });
   }, [finished, startedAt, cpm, lang, combo, soundEnabled]);
 
+  // Spawn a Boss word at the start of every 3rd wave
+  useEffect(() => {
+    if (gameplayMode !== "shooter" || shooterOver || wave % 3 !== 0) return;
+    if (lastBossWaveRef.current >= wave) return;
+    lastBossWaveRef.current = wave;
+    setEnemies((prev) => {
+      if (prev.some((w) => w.kind === "boss")) return prev;
+      return [...prev, makeEnemyWord(lang, wave, prev, "boss")];
+    });
+  }, [gameplayMode, shooterOver, wave, lang]);
+
   const startShooter = useCallback(
     (nextLang = lang) => {
       setGameplayMode("shooter");
@@ -148,30 +250,37 @@ export default function App() {
       setScore(0);
       setWave(1);
       setCombo(0);
+      setShooterMaxCombo(0);
+      setShooterDestroyed(0);
+      setShooterNewRecord(false);
+      setShooterPaused(false);
       setLockedWordId(null);
       setShooterOver(false);
       setEmpCharges(0);
       setFreezeUntil(0);
+      setHitSignal(null);
+      setBombSignal(null);
+      setPickupSignal(null);
       destroyedCountRef.current = 0;
       lastEmpMilestoneRef.current = 0;
+      lastBossWaveRef.current = 0;
       pendingRef.current = { char: "", at: 0 };
-      const initial = [
-        makeEnemyWord(nextLang, 1, []),
-        { ...makeEnemyWord(nextLang, 1, []), y: -12 },
-      ];
-      setEnemies(initial);
+
+      const first = { ...makeEnemyWord(nextLang, 1, [], "normal"), y: 12 };
+      const second = { ...makeEnemyWord(nextLang, 1, [first], "normal"), y: -4 };
+      setEnemies([first, second]);
       setTimeout(() => inputRef.current?.focus(), 0);
     },
     [lang]
   );
 
   const triggerEmp = useCallback(() => {
-    if (empCharges <= 0 || shooterOver) return;
+    if (empCharges <= 0 || shooterOver || shooterPaused) return;
     setEmpCharges((c) => c - 1);
-    setFreezeUntil(Date.now() + 2500);
+    setFreezeUntil(Date.now() + 2800);
     setEmpSignal((n) => n + 1);
     playKeySound("emp", combo, soundEnabled);
-  }, [empCharges, shooterOver, combo, soundEnabled]);
+  }, [empCharges, shooterOver, shooterPaused, combo, soundEnabled]);
 
   function resetRound({ nextLang = lang, nextMode = mode, sameText = false } = {}) {
     setLang(nextLang);
@@ -254,8 +363,127 @@ export default function App() {
     }
   }
 
+  function saveShooterProgress(nextScore, nextWave) {
+    const currentBest = bestShooter[lang] || { score: 0, wave: 1 };
+    const beatScore = nextScore > currentBest.score;
+    const beatWave = nextWave > currentBest.wave;
+    if (!beatScore && !beatWave) return;
+
+    const updated = {
+      ...bestShooter,
+      [lang]: {
+        score: Math.max(currentBest.score, nextScore),
+        wave: Math.max(currentBest.wave, nextWave),
+      },
+    };
+    setBestShooter(updated);
+    if (beatScore) setShooterNewRecord(true);
+    localStorage.setItem("helios_shooter_best", JSON.stringify(updated));
+  }
+
+  function handleDestroyEnemy(targetWord, nextCombo, empBonusFromMilestone) {
+    const nowMs = Date.now();
+    const mult = 1 + Math.floor(nextCombo / 10);
+    const kind = targetWord.kind || "normal";
+
+    let gained = targetWord.text.length * (kind === "boss" ? 25 : kind === "normal" ? 10 : 15) * mult;
+    let cleared = [];
+    let empDelta = empBonusFromMilestone;
+
+    if (kind === "heal") {
+      if (lives < 3) {
+        setLives((l) => Math.min(3, l + 1));
+        setPickupSignal({
+          type: "heal",
+          x: targetWord.x,
+          y: targetWord.y,
+          text: "+1 ԿՅԱՆՔ",
+          t: nowMs,
+        });
+      } else {
+        gained += 150;
+        setPickupSignal({
+          type: "heal",
+          x: targetWord.x,
+          y: targetWord.y,
+          text: "+150 ԲՈՆՈՒՍ",
+          t: nowMs,
+        });
+      }
+    } else if (kind === "emp") {
+      if (empCharges + empDelta < 3) {
+        empDelta += 1;
+        setPickupSignal({
+          type: "emp",
+          x: targetWord.x,
+          y: targetWord.y,
+          text: "+1 EMP",
+          t: nowMs,
+        });
+      } else {
+        gained += 100;
+        setFreezeUntil(nowMs + 2600);
+        setPickupSignal({
+          type: "emp",
+          x: targetWord.x,
+          y: targetWord.y,
+          text: "❄️ ՍԱՌԵՑՈՒՄ!",
+          t: nowMs,
+        });
+      }
+    } else if (kind === "bomb") {
+      cleared = enemies.filter((w) => w.id !== targetWord.id && w.y >= 0);
+      const collateralPts = cleared.reduce(
+        (sum, w) => sum + w.text.length * (w.kind === "boss" ? 18 : 8) * mult,
+        0
+      );
+      gained += collateralPts;
+      setBombSignal({
+        x: targetWord.x,
+        y: targetWord.y,
+        cleared: cleared.map((w) => ({ id: w.id, x: w.x, y: w.y, kind: w.kind })),
+        totalPoints: gained,
+        t: nowMs,
+      });
+      setShakeSignal((n) => n + 1);
+    }
+
+    if (empDelta > 0) {
+      setEmpCharges((c) => Math.min(3, c + empDelta));
+    }
+
+    const clearedIds = new Set(cleared.map((w) => w.id));
+    clearedIds.add(targetWord.id);
+
+    const remaining = enemies.filter((w) => !clearedIds.has(w.id));
+    const nextDestroyed = destroyedCountRef.current + clearedIds.size;
+    destroyedCountRef.current = nextDestroyed;
+    const nextWave = 1 + Math.floor(nextDestroyed / 7);
+    const nextScore = score + gained;
+
+    setShooterDestroyed(nextDestroyed);
+    setWave(nextWave);
+    setScore(nextScore);
+    saveShooterProgress(nextScore, nextWave);
+
+    setEnemies(remaining.length ? remaining : [makeEnemyWord(lang, nextWave, [])]);
+    setLockedWordId(null);
+
+    setHitSignal({
+      wordId: targetWord.id,
+      destroyed: true,
+      kind,
+      points: gained,
+      mult,
+      x: targetWord.x,
+      y: targetWord.y,
+      t: nowMs,
+    });
+    playKeySound("boom", nextCombo, soundEnabled);
+  }
+
   function submitShooterChar(rawChar) {
-    if (shooterOver || !rawChar) return;
+    if (shooterOver || shooterPaused || !rawChar) return;
 
     const lockedEnemy = enemies.find((w) => w.id === lockedWordId);
     const expectedChar = lockedEnemy ? lockedEnemy.text[lockedEnemy.typedCount] || "" : "";
@@ -265,34 +493,37 @@ export default function App() {
       normalized = resolvePhonetic(rawChar, expectedChar);
     }
 
-    const rewardEmpIfMilestone = (nextCombo) => {
+    const calcMilestoneEmp = (nextCombo) => {
       const milestone = Math.floor(nextCombo / 15);
       if (milestone > lastEmpMilestoneRef.current) {
         lastEmpMilestoneRef.current = milestone;
-        setEmpCharges((c) => Math.min(3, c + 1));
+        return 1;
       }
+      return 0;
     };
 
     if (lockedEnemy) {
       const nextCh = lockedEnemy.text[lockedEnemy.typedCount];
       if (normalized === nextCh) {
+        pendingRef.current = { char: "", at: 0 };
         const nextCombo = combo + 1;
-        const isDestroyed = lockedEnemy.typedCount + 1 >= lockedEnemy.text.length;
+        const empBonus = calcMilestoneEmp(nextCombo);
         setCombo(nextCombo);
-        rewardEmpIfMilestone(nextCombo);
+        setShooterMaxCombo((m) => Math.max(m, nextCombo));
         playKeySound("shoot", nextCombo, soundEnabled);
-        setHitSignal({ wordId: lockedEnemy.id, destroyed: isDestroyed, t: Date.now() });
 
-        if (isDestroyed) {
-          destroyedCountRef.current += 1;
-          const nextWave = 1 + Math.floor(destroyedCountRef.current / 6);
-          setWave(nextWave);
-          const mult = 1 + Math.floor(nextCombo / 10);
-          setScore((s) => s + lockedEnemy.text.length * 10 * mult);
-          setEnemies((prev) => prev.filter((w) => w.id !== lockedEnemy.id));
-          setLockedWordId(null);
-          playKeySound("boom", nextCombo, soundEnabled);
+        if (lockedEnemy.typedCount + 1 >= lockedEnemy.text.length) {
+          handleDestroyEnemy(lockedEnemy, nextCombo, empBonus);
         } else {
+          if (empBonus > 0) setEmpCharges((c) => Math.min(3, c + empBonus));
+          setHitSignal({
+            wordId: lockedEnemy.id,
+            destroyed: false,
+            kind: lockedEnemy.kind || "normal",
+            x: lockedEnemy.x,
+            y: lockedEnemy.y,
+            t: Date.now(),
+          });
           setEnemies((prev) =>
             prev.map((w) =>
               w.id === lockedEnemy.id ? { ...w, typedCount: w.typedCount + 1 } : w
@@ -307,26 +538,33 @@ export default function App() {
       return;
     }
 
+    // Prioritize closest-to-bottom word matching typed first letter
     const candidates = enemies
       .filter((w) => w.text[0] === normalized)
       .sort((a, b) => b.y - a.y);
 
     if (candidates.length > 0) {
+      pendingRef.current = { char: "", at: 0 };
       const targetWord = candidates[0];
       const nextCombo = combo + 1;
-      const isDestroyed = targetWord.text.length === 1;
+      const empBonus = calcMilestoneEmp(nextCombo);
       setCombo(nextCombo);
-      rewardEmpIfMilestone(nextCombo);
+      setShooterMaxCombo((m) => Math.max(m, nextCombo));
       playKeySound("shoot", nextCombo, soundEnabled);
-      setHitSignal({ wordId: targetWord.id, destroyed: isDestroyed, t: Date.now() });
 
-      if (isDestroyed) {
-        destroyedCountRef.current += 1;
-        setScore((s) => s + 10);
-        setEnemies((prev) => prev.filter((w) => w.id !== targetWord.id));
-        playKeySound("boom", nextCombo, soundEnabled);
+      if (targetWord.text.length === 1) {
+        handleDestroyEnemy(targetWord, nextCombo, empBonus);
       } else {
+        if (empBonus > 0) setEmpCharges((c) => Math.min(3, c + empBonus));
         setLockedWordId(targetWord.id);
+        setHitSignal({
+          wordId: targetWord.id,
+          destroyed: false,
+          kind: targetWord.kind || "normal",
+          x: targetWord.x,
+          y: targetWord.y,
+          t: Date.now(),
+        });
         setEnemies((prev) =>
           prev.map((w) => (w.id === targetWord.id ? { ...w, typedCount: 1 } : w))
         );
@@ -338,19 +576,24 @@ export default function App() {
     }
   }
 
-  const tickEnemies = useCallback(() => {
-    setEnemies((prev) => {
-      const frozen = Date.now() < freezeUntil;
-      const factor = frozen ? 0.25 : 1;
-      const moved = prev.map((w) => ({ ...w, y: w.y + w.speed * factor }));
-      const maxCount = Math.min(6, 3 + Math.floor(wave / 2));
-      const lowestY = moved.reduce((min, w) => Math.min(min, w.y), 100);
-      if (moved.length < maxCount && lowestY > 18) {
-        moved.push(makeEnemyWord(lang, wave, moved));
-      }
-      return moved;
-    });
-  }, [lang, wave, freezeUntil]);
+  const tickEnemies = useCallback(
+    (dtFactor = 1) => {
+      if (shooterPaused || shooterOver) return;
+      setEnemies((prev) => {
+        const frozen = Date.now() < freezeUntil;
+        const factor = (frozen ? 0.24 : 1) * dtFactor;
+        const moved = prev.map((w) => ({ ...w, y: w.y + w.speed * factor }));
+        const maxCount = Math.min(6, 3 + Math.floor(wave / 2));
+        const topMostY = moved.reduce((min, w) => Math.min(min, w.y), 100);
+        if (moved.length < maxCount && topMostY > 17) {
+          const nextKind = chooseSpawnKind(moved, wave, lives, empCharges);
+          moved.push(makeEnemyWord(lang, wave, moved, nextKind));
+        }
+        return moved;
+      });
+    },
+    [lang, wave, freezeUntil, lives, empCharges, shooterPaused, shooterOver]
+  );
 
   const handleMissWord = useCallback(
     (wordId) => {
@@ -358,6 +601,7 @@ export default function App() {
       setLockedWordId((curr) => (curr === wordId ? null : curr));
       setCombo(0);
       lastEmpMilestoneRef.current = 0;
+      pendingRef.current = { char: "", at: 0 };
       setShakeSignal((n) => n + 1);
       playKeySound("boom", 0, soundEnabled);
       setLives((l) => {
@@ -375,9 +619,22 @@ export default function App() {
       submitClassicChar("\n");
       return;
     }
-    if (gameplayMode === "shooter" && (e.key === "Shift" || e.key === "Enter")) {
-      e.preventDefault();
-      triggerEmp();
+    if (gameplayMode === "shooter") {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setLockedWordId(null);
+        pendingRef.current = { char: "", at: 0 };
+        return;
+      }
+      if (e.key === "Tab") {
+        e.preventDefault();
+        if (!shooterOver) setShooterPaused((p) => !p);
+        return;
+      }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (!shooterPaused) triggerEmp();
+      }
     }
   }
 
@@ -391,6 +648,7 @@ export default function App() {
   }
 
   const isFrozen = Date.now() < freezeUntil;
+  const currentShooterBest = bestShooter[lang] || { score: 0, wave: 1 };
 
   return (
     <main className="helios-shell" style={activeTheme.vars}>
@@ -410,7 +668,10 @@ export default function App() {
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
             <button
               className={`helios-btn ${gameplayMode === "classic" ? "active" : ""}`}
-              onClick={() => setGameplayMode("classic")}
+              onClick={() => {
+                setGameplayMode("classic");
+                setShooterPaused(false);
+              }}
             >
               Դասական
             </button>
@@ -490,18 +751,34 @@ export default function App() {
           <ShooterArena
             words={enemies}
             lang={lang}
+            themeId={themeId}
             activeWordId={lockedWordId}
             lives={lives}
             score={score}
             wave={wave}
             combo={combo}
+            maxCombo={shooterMaxCombo}
+            destroyedCount={shooterDestroyed}
+            bestScore={currentShooterBest.score}
+            bestWave={currentShooterBest.wave}
+            isNewRecord={shooterNewRecord}
             empCharges={empCharges}
+            empProgress={combo % 15}
             isFrozen={isFrozen}
+            paused={shooterPaused}
             gameOver={shooterOver}
+            soundEnabled={soundEnabled}
             hitSignal={hitSignal}
+            bombSignal={bombSignal}
+            pickupSignal={pickupSignal}
             shakeSignal={shakeSignal}
             empSignal={empSignal}
             onTriggerEmp={triggerEmp}
+            onTogglePause={() => setShooterPaused((p) => !p)}
+            onLockWord={(id) => {
+              setLockedWordId(id);
+              pendingRef.current = { char: "", at: 0 };
+            }}
             inputRef={inputRef}
             onKeyDown={handleKeyDown}
             onChange={handleChange}
