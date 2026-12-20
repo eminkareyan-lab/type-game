@@ -1,179 +1,349 @@
 import { useEffect, useMemo, useRef } from "react";
 
 export default function TypingStage({
-    target,
-    author,
-    title,
-    typed,
-    errorPulse,
-    nextChar,
-    hintKey,
-    finished,
+    target = "",
+    author = "",
+    title = "",
+    typed = "",
+    errorPulse = false,
+    nextChar = "",
+    hintKey = "",
+    finished = false,
     inputRef,
     onKeyDown,
     onChange,
 }) {
-    const activeLineRef = useRef(null);
+    const scrollRef = useRef(null);
+    const activeCharRef = useRef(null);
 
-    const lines = useMemo(() => {
+    const { lines, activeLineIndex } = useMemo(() => {
         const rawLines = target.split("\n");
-        let offset = 0;
-        return rawLines.map((line, index) => {
-            const item = {
-                text: line,
-                start: offset,
-                end: offset + line.length,
-                hasNewline: index < rawLines.length - 1,
-            };
-            offset += line.length + 1;
-            return item;
-        });
-    }, [target]);
+        let cursor = 0;
+        let currentLine = 0;
 
-    const activeLineIndex = useMemo(() => {
-        const idx = lines.findIndex((l) => typed.length >= l.start && typed.length <= l.end);
-        return idx === -1 ? lines.length - 1 : idx;
-    }, [lines, typed.length]);
+        const built = rawLines.map((lineText, lineIdx) => {
+            const start = cursor;
+            const hasNewline = lineIdx < rawLines.length - 1;
+            const chars = [];
+
+            for (let i = 0; i < lineText.length; i++) {
+                chars.push({
+                    ch: lineText[i],
+                    index: start + i,
+                    isNewline: false,
+                });
+            }
+
+            if (hasNewline) {
+                chars.push({
+                    ch: "\n",
+                    index: start + lineText.length,
+                    isNewline: true,
+                });
+            }
+
+            const end = start + lineText.length + (hasNewline ? 1 : 0);
+            if (typed.length >= start && typed.length < end) {
+                currentLine = lineIdx;
+            } else if (lineIdx === rawLines.length - 1 && typed.length >= end) {
+                currentLine = lineIdx;
+            }
+
+            cursor = end;
+            return { lineIdx, chars };
+        });
+
+        return { lines: built, activeLineIndex: currentLine };
+    }, [target, typed.length]);
 
     useEffect(() => {
-        activeLineRef.current?.scrollIntoView({
-            behavior: "smooth",
-            block: "center",
-        });
-    }, [activeLineIndex, target]);
+        const box = scrollRef.current;
+        if (!box) return;
+
+        if (typed.length === 0) {
+            box.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
+
+        const activeEl = activeCharRef.current;
+        if (!activeEl) return;
+
+        const boxRect = box.getBoundingClientRect();
+        const elRect = activeEl.getBoundingClientRect();
+        const elCenterInBox =
+            elRect.top - boxRect.top + box.scrollTop + elRect.height / 2;
+        const maxScroll = Math.max(0, box.scrollHeight - box.clientHeight);
+        const desiredTop = Math.min(
+            maxScroll,
+            Math.max(0, elCenterInBox - box.clientHeight / 2)
+        );
+
+        if (Math.abs(desiredTop - box.scrollTop) > 10) {
+            box.scrollTo({ top: desiredTop, behavior: "smooth" });
+        }
+    }, [typed.length, target]);
+
+    useEffect(() => {
+        if (!finished) {
+            inputRef?.current?.focus();
+        }
+    }, [finished, target, inputRef]);
+
+    const displayNextChar =
+        nextChar === "\n" ? "↵" : nextChar === " " ? "␣" : nextChar;
+    const displayHintKey =
+        nextChar === "\n" ? "Enter" : nextChar === " " ? "Space" : hintKey;
 
     return (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10, flexShrink: 0 }}>
-            {(author || title) && (
-                <div
-                    style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        padding: "0 4px",
-                        fontSize: 13.5,
-                        color: "var(--text-muted)",
-                    }}
-                >
-                    <span>
-                        <strong style={{ color: "var(--accent)" }}>{author}</strong>
-                        {title ? ` — «${title}»` : ""}
-                    </span>
-                    <span className="mono" style={{ fontSize: 12 }}>
-                        Տող {Math.min(activeLineIndex + 1, lines.length)} / {lines.length}
-                    </span>
-                </div>
-            )}
+        <section
+            style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 12,
+                width: "100%",
+            }}
+        >
+            <style>{`
+        .helios-stage-scroll {
+          scrollbar-width: thin;
+          scrollbar-color: var(--accent-soft, rgba(244, 114, 182, 0.35)) transparent;
+        }
+        .helios-stage-scroll::-webkit-scrollbar {
+          width: 6px;
+        }
+        .helios-stage-scroll::-webkit-scrollbar-track {
+          background: transparent;
+          margin: 12px 0;
+        }
+        .helios-stage-scroll::-webkit-scrollbar-thumb {
+          background: var(--accent-soft, rgba(244, 114, 182, 0.35));
+          border-radius: 999px;
+        }
+        .helios-stage-scroll::-webkit-scrollbar-thumb:hover {
+          background: var(--accent, #f472b6);
+        }
+      `}</style>
 
             <div
-                className={`glass-panel mono poetry-scroll ${errorPulse ? "err-shake" : ""}`}
-                onClick={() => inputRef.current?.focus()}
                 style={{
-                    height: "clamp(190px, 34dvh, 270px)",
-                    padding: "28px 24px",
-                    fontSize: "clamp(16px, 2vw, 21px)",
-                    lineHeight: 1.85,
-                    cursor: "text",
-                    userSelect: "none",
-                    letterSpacing: "0.02em",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: 12,
+                    padding: "0 4px",
+                    fontSize: 13.5,
+                    flexWrap: "wrap",
                 }}
             >
-                {lines.map((line, lineIdx) => {
-                    const isActiveLine = lineIdx === activeLineIndex;
-                    const isPastLine = lineIdx < activeLineIndex;
+                <div>
+                    {author && (
+                        <span style={{ color: "var(--accent, #f472b6)", fontWeight: 700 }}>
+                            {author}
+                        </span>
+                    )}
+                    {author && title && (
+                        <span style={{ color: "var(--text-dim, #64748b)" }}> — </span>
+                    )}
+                    {title && (
+                        <span style={{ color: "var(--text-muted, #94a3b8)" }}>
+                            «{title}»
+                        </span>
+                    )}
+                </div>
 
+                <div
+                    className="mono"
+                    style={{
+                        color: "var(--text-muted, #94a3b8)",
+                        fontSize: 12.5,
+                        flexShrink: 0,
+                    }}
+                >
+                    Տող {activeLineIndex + 1} / {lines.length}
+                </div>
+            </div>
+
+            <div
+                ref={scrollRef}
+                className="glass-panel helios-stage-scroll"
+                onClick={() => {
+                    if (!finished) inputRef?.current?.focus();
+                }}
+                style={{
+                    position: "relative",
+                    width: "100%",
+                    height: "clamp(230px, 38vh, 300px)",
+                    overflowY: "auto",
+                    overflowX: "hidden",
+                    scrollBehavior: "smooth",
+                    padding: "22px 26px",
+                    borderColor: errorPulse
+                        ? "var(--danger, #fb7185)"
+                        : "var(--border-subtle, rgba(255, 255, 255, 0.12))",
+                    boxShadow: errorPulse
+                        ? "0 0 0 1px var(--danger, #fb7185), 0 0 22px rgba(251, 113, 133, 0.25)"
+                        : "none",
+                    cursor: "text",
+                    fontFamily:
+                        'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans Armenian", monospace',
+                    fontSize: "clamp(18px, 2vw, 22px)",
+                    lineHeight: 1.95,
+                    letterSpacing: "0.03em",
+                    whiteSpace: "pre-wrap",
+                    wordBreak: "break-word",
+                    transition: "border-color 140ms ease, box-shadow 140ms ease",
+                    flexShrink: 0,
+                }}
+            >
+                {lines.map(({ lineIdx, chars }) => {
+                    const isActiveLine = lineIdx === activeLineIndex;
                     return (
                         <div
                             key={lineIdx}
-                            ref={isActiveLine ? activeLineRef : null}
                             style={{
-                                minHeight: "1.85em",
-                                opacity: isActiveLine ? 1 : isPastLine ? 0.55 : 0.72,
-                                transition: "opacity 220ms ease",
+                                minHeight: "1.95em",
+                                opacity: isActiveLine ? 1 : lineIdx < activeLineIndex ? 0.72 : 0.85,
+                                transition: "opacity 160ms ease",
                             }}
                         >
-                            {line.text.split("").map((ch, charIdx) => {
-                                const globalIdx = line.start + charIdx;
-                                const isDone = globalIdx < typed.length;
-                                const isCurr = globalIdx === typed.length;
+                            {chars.map((item) => {
+                                const isTyped = item.index < typed.length;
+                                const isCurrent = item.index === typed.length;
+
+                                let color = "var(--text-dim, #64748b)";
+                                if (isTyped) color = "var(--text-main, #f8fafc)";
+                                else if (isCurrent) color = "var(--accent, #f472b6)";
+                                else if (isActiveLine) color = "var(--text-muted, #94a3b8)";
 
                                 return (
                                     <span
-                                        key={charIdx}
+                                        key={item.index}
+                                        ref={isCurrent ? activeCharRef : null}
                                         style={{
-                                            color: isDone
-                                                ? "var(--success)"
-                                                : isCurr
-                                                    ? "var(--accent)"
-                                                    : "var(--text-dim)",
-                                            background: isCurr ? "var(--accent-soft)" : "transparent",
-                                            borderBottom: isCurr ? "2px solid var(--accent)" : "2px solid transparent",
-                                            borderRadius: 4,
-                                            padding: ch === " " ? "0 3px" : "0 0.5px",
+                                            color,
+                                            background: isCurrent
+                                                ? "var(--accent-soft, rgba(244, 114, 182, 0.22))"
+                                                : "transparent",
+                                            boxShadow: isCurrent
+                                                ? "inset 0 -2px 0 var(--accent, #f472b6)"
+                                                : "none",
+                                            borderRadius: isCurrent ? 4 : 0,
+                                            opacity: item.isNewline && !isCurrent ? 0.45 : 1,
+                                            display:
+                                                isCurrent && item.ch === " " ? "inline-block" : "inline",
+                                            minWidth:
+                                                isCurrent && item.ch === " " ? "0.48em" : undefined,
+                                            transition: "color 100ms ease, background 100ms ease",
                                         }}
                                     >
-                                        {ch}
+                                        {item.isNewline ? "↵" : item.ch}
                                     </span>
                                 );
                             })}
-
-                            {line.hasNewline && (
-                                <span
-                                    style={{
-                                        marginLeft: 4,
-                                        fontSize: "0.8em",
-                                        color:
-                                            line.end < typed.length
-                                                ? "var(--success)"
-                                                : line.end === typed.length
-                                                    ? "var(--accent)"
-                                                    : "var(--text-dim)",
-                                        background: line.end === typed.length ? "var(--accent-soft)" : "transparent",
-                                        borderRadius: 4,
-                                        padding: "0 4px",
-                                    }}
-                                >
-                                    ↵
-                                </span>
-                            )}
                         </div>
                     );
                 })}
             </div>
 
-            <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+            <div
+                style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 12,
+                    flexShrink: 0,
+                }}
+            >
                 <input
                     ref={inputRef}
+                    type="text"
+                    disabled={finished}
                     autoFocus
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
                     onKeyDown={onKeyDown}
                     onChange={onChange}
                     placeholder="Սկսիր տպել այստեղ... (տողադարձ՝ Enter կամ Space)"
-                    className="mono"
+                    aria-label="Տպելու դաշտ"
                     style={{
-                        flex: "1 1 280px",
-                        padding: "10px 14px",
-                        fontSize: 14,
-                        borderRadius: 11,
-                        border: "1px solid var(--border-subtle)",
-                        background: "var(--bg-input)",
-                        color: "var(--text-main)",
+                        flex: 1,
+                        minWidth: 0,
+                        padding: "12px 16px",
+                        borderRadius: 14,
+                        background: "var(--bg-input, rgba(10, 14, 28, 0.75))",
+                        color: "var(--text-main, #f8fafc)",
+                        border: `1px solid ${errorPulse
+                            ? "var(--danger, #fb7185)"
+                            : "var(--border-subtle, rgba(255, 255, 255, 0.12))"
+                            }`,
                         outline: "none",
+                        fontFamily: "inherit",
+                        fontSize: 14,
+                        transition: "border-color 140ms ease",
                     }}
                 />
-                <div className="mono" style={{ fontSize: 12.5, color: "var(--text-muted)", whiteSpace: "nowrap" }}>
-                    NEXT{" "}
-                    <strong style={{ color: "var(--accent)" }}>
-                        {finished
-                            ? "DONE"
-                            : nextChar === "\n"
-                                ? "ENTER ↵"
-                                : nextChar === " "
-                                    ? "SPACE"
-                                    : nextChar}
-                    </strong>{" "}
-                    {!finished && hintKey && nextChar !== " " && nextChar !== "\n" ? `· ${hintKey}` : ""}
+
+                <div
+                    className="mono"
+                    style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 8,
+                        padding: "10px 14px",
+                        borderRadius: 12,
+                        background: "var(--bg-input, rgba(10, 14, 28, 0.75))",
+                        border: "1px solid var(--border-subtle, rgba(255, 255, 255, 0.12))",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                    }}
+                >
+                    {finished ? (
+                        <span
+                            style={{
+                                color: "var(--success, #34d399)",
+                                fontSize: 12,
+                                fontWeight: 700,
+                            }}
+                        >
+                            ✓ ԱՎԱՐՏ
+                        </span>
+                    ) : (
+                        <>
+                            <span
+                                style={{
+                                    fontSize: 11,
+                                    letterSpacing: "0.08em",
+                                    color: "var(--text-dim, #64748b)",
+                                }}
+                            >
+                                NEXT
+                            </span>
+                            <span
+                                style={{
+                                    color: "var(--accent, #f472b6)",
+                                    fontWeight: 800,
+                                    fontSize: 15,
+                                    minWidth: 16,
+                                    textAlign: "center",
+                                }}
+                            >
+                                {displayNextChar}
+                            </span>
+                            {displayHintKey && (
+                                <span
+                                    style={{
+                                        fontSize: 12,
+                                        color: "var(--text-muted, #94a3b8)",
+                                    }}
+                                >
+                                    · {displayHintKey}
+                                </span>
+                            )}
+                        </>
+                    )}
                 </div>
             </div>
-        </div>
+        </section>
     );
 }
