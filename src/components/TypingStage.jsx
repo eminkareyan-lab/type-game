@@ -101,6 +101,7 @@ export default function TypingStage({
                 flexDirection: "column",
                 gap: 12,
                 width: "100%",
+                boxSizing: "border-box",
             }}
         >
             <style>{`
@@ -133,6 +134,8 @@ export default function TypingStage({
                     padding: "0 4px",
                     fontSize: 13.5,
                     flexWrap: "wrap",
+                    width: "100%",
+                    boxSizing: "border-box",
                 }}
             >
                 <div>
@@ -172,11 +175,12 @@ export default function TypingStage({
                 style={{
                     position: "relative",
                     width: "100%",
-                    height: "clamp(230px, 38vh, 300px)",
+                    height: "clamp(270px, 46vh, 356px)",
                     overflowY: "auto",
                     overflowX: "hidden",
                     scrollBehavior: "smooth",
-                    padding: "22px 26px",
+                    padding: "22px 32px",
+                    boxSizing: "border-box",
                     borderColor: errorPulse
                         ? "var(--danger, #fb7185)"
                         : "var(--border-subtle, rgba(255, 255, 255, 0.12))",
@@ -186,8 +190,8 @@ export default function TypingStage({
                     cursor: "text",
                     fontFamily:
                         'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans Armenian", monospace',
-                    fontSize: "clamp(18px, 2vw, 22px)",
-                    lineHeight: 1.95,
+                    fontSize: "clamp(17px, 1.8vw, 21px)",
+                    lineHeight: 1.68,
                     letterSpacing: "0.03em",
                     whiteSpace: "pre-wrap",
                     wordBreak: "break-word",
@@ -195,61 +199,87 @@ export default function TypingStage({
                     flexShrink: 0,
                 }}
             >
-                {lines.map(({ lineIdx, chars }) => {
-                    const isActiveLine = lineIdx === activeLineIndex;
-                    return (
-                        <div
-                            key={lineIdx}
-                            style={{
-                                minHeight: "1.95em",
-                                opacity: isActiveLine ? 1 : lineIdx < activeLineIndex ? 0.72 : 0.85,
-                                transition: "opacity 160ms ease",
-                            }}
-                        >
-                            {chars.map((item) => {
-                                const isTyped = item.index < typed.length;
-                                const isCurrent = item.index === typed.length;
+                <div
+                    style={{
+                        minHeight: "100%",
+                        display: "flex",
+                        flexDirection: "column",
+                        width: "100%",
+                    }}
+                >
+                    <div
+                        style={{
+                            width: "fit-content",
+                            maxWidth: "100%",
+                            margin: "auto",
+                            textAlign: "left",
+                        }}
+                    >
+                        {lines.map(({ lineIdx, chars }) => {
+                            const isActiveLine = lineIdx === activeLineIndex;
+                            return (
+                                <div
+                                    key={lineIdx}
+                                    style={{
+                                        minHeight: "1.68em",
+                                        opacity: isActiveLine
+                                            ? 1
+                                            : lineIdx < activeLineIndex
+                                                ? 0.72
+                                                : 0.85,
+                                        transition: "opacity 160ms ease",
+                                    }}
+                                >
+                                    {chars.map((item) => {
+                                        const isTyped = item.index < typed.length;
+                                        const isCurrent = item.index === typed.length;
 
-                                let color = "var(--text-dim, #64748b)";
-                                if (isTyped) color = "var(--text-main, #f8fafc)";
-                                else if (isCurrent) color = "var(--accent, #f472b6)";
-                                else if (isActiveLine) color = "var(--text-muted, #94a3b8)";
+                                        let color = "var(--text-dim, #64748b)";
+                                        if (isTyped) color = "var(--text-main, #f8fafc)";
+                                        else if (isCurrent) color = "var(--accent, #f472b6)";
+                                        else if (isActiveLine) color = "var(--text-muted, #94a3b8)";
 
-                                return (
-                                    <span
-                                        key={item.index}
-                                        ref={isCurrent ? activeCharRef : null}
-                                        style={{
-                                            color,
-                                            background: isCurrent
-                                                ? "var(--accent-soft, rgba(244, 114, 182, 0.22))"
-                                                : "transparent",
-                                            boxShadow: isCurrent
-                                                ? "inset 0 -2px 0 var(--accent, #f472b6)"
-                                                : "none",
-                                            borderRadius: isCurrent ? 4 : 0,
-                                            opacity: item.isNewline && !isCurrent ? 0.45 : 1,
-                                            display:
-                                                isCurrent && item.ch === " " ? "inline-block" : "inline",
-                                            minWidth:
-                                                isCurrent && item.ch === " " ? "0.48em" : undefined,
-                                            transition: "color 100ms ease, background 100ms ease",
-                                        }}
-                                    >
-                                        {item.isNewline ? "↵" : item.ch}
-                                    </span>
-                                );
-                            })}
-                        </div>
-                    );
-                })}
+                                        return (
+                                            <span
+                                                key={item.index}
+                                                ref={isCurrent ? activeCharRef : null}
+                                                style={{
+                                                    color,
+                                                    background: isCurrent
+                                                        ? "var(--accent-soft, rgba(244, 114, 182, 0.22))"
+                                                        : "transparent",
+                                                    boxShadow: isCurrent
+                                                        ? "inset 0 -2px 0 var(--accent, #f472b6)"
+                                                        : "none",
+                                                    borderRadius: isCurrent ? 4 : 0,
+                                                    opacity: item.isNewline && !isCurrent ? 0.45 : 1,
+                                                    display:
+                                                        isCurrent && item.ch === " "
+                                                            ? "inline-block"
+                                                            : "inline",
+                                                    minWidth:
+                                                        isCurrent && item.ch === " " ? "0.48em" : undefined,
+                                                    transition: "color 100ms ease, background 100ms ease",
+                                                }}
+                                            >
+                                                {item.isNewline ? "↵" : item.ch}
+                                            </span>
+                                        );
+                                    })}
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
             </div>
 
             <div
                 style={{
                     display: "flex",
-                    alignItems: "center",
+                    alignItems: "stretch",
                     gap: 12,
+                    width: "100%",
+                    boxSizing: "border-box",
                     flexShrink: 0,
                 }}
             >
@@ -269,6 +299,7 @@ export default function TypingStage({
                     style={{
                         flex: 1,
                         minWidth: 0,
+                        boxSizing: "border-box",
                         padding: "12px 16px",
                         borderRadius: 14,
                         background: "var(--bg-input, rgba(10, 14, 28, 0.75))",
@@ -290,8 +321,9 @@ export default function TypingStage({
                         display: "inline-flex",
                         alignItems: "center",
                         gap: 8,
-                        padding: "10px 14px",
-                        borderRadius: 12,
+                        boxSizing: "border-box",
+                        padding: "10px 16px",
+                        borderRadius: 14,
                         background: "var(--bg-input, rgba(10, 14, 28, 0.75))",
                         border: "1px solid var(--border-subtle, rgba(255, 255, 255, 0.12))",
                         whiteSpace: "nowrap",
