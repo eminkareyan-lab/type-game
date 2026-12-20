@@ -1,0 +1,140 @@
+.shooter-modal.is-wide {
+    max-width: 500px;
+}
+
+.shooter-diff-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.shooter-wave-progress {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(226, 232, 240, 0.8);
+    font-variant-numeric: tabular-nums;
+}
+
+.shooter-lives-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.shooter-lives-wrap.is-compact .shooter-life {
+    width: 18px;
+    height: 18px;
+}
+
+.shooter-diff-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+}
+
+.shooter-diff-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 8px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    color: #f8fafc;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+    transition: transform 120ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.shooter-diff-card:hover {
+    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.shooter-diff-card.is-selected {
+    box-shadow: 0 0 0 1px currentColor, 0 8px 20px rgba(0, 0, 0, 0.32);
+}
+
+.shooter-diff-card-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.shooter-diff-card-en {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.72;
+}
+
+.shooter-diff-card-desc {
+    font-size: 10.5px;
+    line-height: 1.3;
+    color: rgba(226, 232, 240, 0.78);
+}
+
+.shooter-diff-card-best {
+    margin-top: 2px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #fde68a;
+    font-variant-numeric: tabular-nums;
+}
+
+.shooter-diff-pills {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.shooter-diff-pill {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #e2e8f0;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 120ms ease, transform 120ms ease;
+}
+
+.shooter-diff-pill:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-1px);
+}
+
+@media (max-width: 560px) {
+    .shooter-diff-grid {
+        gap: 6px;
+    }
+
+    .shooter-diff-card {
+        padding: 8px 5px;
+    }
+
+    .shooter-diff-card-title {
+        font-size: 12px;
+    }
+
+    .shooter-diff-card-desc {
+        font-size: 9.5px;
+    }
+}

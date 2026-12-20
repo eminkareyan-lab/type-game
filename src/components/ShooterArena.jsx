@@ -1,148 +1,26 @@
-import { useEffect, useRef, useState } from "react";
-
-let sharedAudioCtx = null;
-
-function getAudioCtx() {
-    if (typeof window === "undefined") return null;
-    if (!sharedAudioCtx) {
-        const AudioCtor = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtor) return null;
-        sharedAudioCtx = new AudioCtor();
-    }
-    if (sharedAudioCtx.state === "suspended") {
-        sharedAudioCtx.resume().catch(() => { });
-    }
-    return sharedAudioCtx;
-}
-
-function playArcadeTone(type, enabled) {
-    if (!enabled) return;
-    try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-
-        const tone = (freqStart, freqEnd, dur, wave = "sine", vol = 0.08, delay = 0) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = wave;
-            osc.frequency.setValueAtTime(freqStart, now + delay);
-            if (freqEnd !== freqStart) {
-                osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + delay + dur);
-            }
-            gain.gain.setValueAtTime(0.0001, now + delay);
-            gain.gain.linearRampToValueAtTime(vol, now + delay + 0.015);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now + delay);
-            osc.stop(now + delay + dur + 0.02);
-        };
-
-        if (type === "start") {
-            tone(392, 523, 0.14, "triangle", 0.08, 0);
-            tone(523, 784, 0.22, "sine", 0.08, 0.08);
-        } else if (type === "heal") {
-            tone(523, 523, 0.14, "triangle", 0.085, 0);
-            tone(659, 659, 0.16, "triangle", 0.085, 0.07);
-            tone(784, 987, 0.24, "sine", 0.085, 0.14);
-        } else if (type === "emp") {
-            tone(880, 1174, 0.14, "sine", 0.07, 0);
-            tone(1174, 1568, 0.2, "triangle", 0.07, 0.06);
-        } else if (type === "bomb") {
-            tone(160, 38, 0.45, "sawtooth", 0.12, 0);
-            tone(95, 28, 0.5, "square", 0.075, 0.02);
-        } else if (type === "boss_kill") {
-            [392, 494, 587, 784, 1046].forEach((f, idx) => {
-                tone(f, f * 1.02, 0.22, "triangle", 0.08, idx * 0.065);
-            });
-        } else if (type === "wave") {
-            tone(440, 554, 0.16, "sine", 0.065, 0);
-            tone(659, 880, 0.26, "triangle", 0.075, 0.09);
-        } else if (type === "boss_wave") {
-            tone(146, 130, 0.34, "sawtooth", 0.08, 0);
-            tone(110, 92, 0.44, "sawtooth", 0.085, 0.16);
-        } else if (type === "danger") {
-            tone(700, 600, 0.09, "sine", 0.03, 0);
-        } else if (type === "unlock") {
-            tone(320, 220, 0.06, "triangle", 0.04, 0);
-        }
-    } catch {
-        // Web Audio unavailable
-    }
-}
-
-const KIND_META = {
-    heal: { badge: "💚 +1 ԿՅԱՆՔ", color: "#34d399" },
-    emp: { badge: "❄️ +1 EMP", color: "#38bdf8" },
-    bomb: { badge: "💣 ՊԱՅԹՅՈՒՆ", color: "#fb923c" },
-    boss: { badge: "👑 ԲՈՍՍ", color: "#fbbf24" },
-};
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+    KIND_META,
+    WORDS_PER_WAVE,
+    getDifficultyConfig,
+    getMaxActiveWords,
+} from "../data/shooterConfig";
+import { playArcadeTone } from "../utils/shooterAudio";
+import TurretShip from "./shooter/TurretShip";
+import ShooterHud from "./shooter/ShooterHud";
+import ShooterWordPod from "./shooter/ShooterWordPod";
+import ShooterOverlay from "./shooter/ShooterOverlay";
+import "./shooter/shooter.css";
 
 const MAX_PARTICLES = 120;
-
-function HeartIcon() {
-    return (
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-        </svg>
-    );
-}
-
-function TurretShip({ shipRef, muzzleColor }) {
-    return (
-        <div className="shooter-turret-wrap">
-            <div className="shooter-turret-base" />
-            <svg
-                ref={shipRef}
-                className="shooter-turret-ship"
-                viewBox="0 0 80 80"
-                style={{ transform: "rotate(0deg) translateY(0px)" }}
-            >
-                <defs>
-                    <linearGradient id="heliosHull" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#f8fafc" />
-                        <stop offset="55%" stopColor="#94a3b8" />
-                        <stop offset="100%" stopColor="#334155" />
-                    </linearGradient>
-                    <linearGradient id="heliosCore" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#ffffff" />
-                        <stop offset="100%" stopColor={muzzleColor} />
-                    </linearGradient>
-                </defs>
-
-                <path
-                    d="M40 16 L68 58 L54 62 L40 44 L26 62 L12 58 Z"
-                    fill="#1e293b"
-                    stroke={muzzleColor}
-                    strokeWidth="1.5"
-                />
-                <path d="M22 50 L28 57" stroke={muzzleColor} strokeWidth="2.4" strokeLinecap="round" />
-                <path d="M58 50 L52 57" stroke={muzzleColor} strokeWidth="2.4" strokeLinecap="round" />
-
-                <rect x="33" y="4" width="4" height="22" rx="2" fill="#cbd5e1" />
-                <rect x="43" y="4" width="4" height="22" rx="2" fill="#cbd5e1" />
-                <circle cx="35" cy="5" r="2.2" fill={muzzleColor} />
-                <circle cx="45" cy="5" r="2.2" fill={muzzleColor} />
-
-                <path
-                    d="M40 10 L51 44 L46 64 L34 64 L29 44 Z"
-                    fill="url(#heliosHull)"
-                    stroke="rgba(255,255,255,0.5)"
-                    strokeWidth="1"
-                />
-                <ellipse cx="40" cy="36" rx="5.5" ry="11" fill="url(#heliosCore)" />
-                <path d="M35 64 L40 77 L45 64 Z" fill={muzzleColor} opacity="0.82" />
-            </svg>
-        </div>
-    );
-}
 
 export default function ShooterArena({
     words = [],
     enemyPosRef,
     roundId = 0,
     lang = "hy",
+    difficulty = "medium",
+    bestByDifficulty = null,
     phoneticInput = true,
     themeId,
     activeWordId = null,
@@ -170,6 +48,8 @@ export default function ShooterArena({
     shakeSignal = 0,
     empSignal = 0,
     onStart,
+    onSelectDifficulty,
+    onQuickSwitchDifficulty,
     onTriggerEmp,
     onTogglePause,
     onLockWord,
@@ -180,6 +60,8 @@ export default function ShooterArena({
     onMissWord,
     onRequestSpawn,
 }) {
+    const difficultyCfg = useMemo(() => getDifficultyConfig(difficulty), [difficulty]);
+
     const localPosRef = useRef(new Map());
     const posRef = enemyPosRef || localPosRef;
 
@@ -221,6 +103,7 @@ export default function ShooterArena({
         wave,
         freezeUntil,
         soundEnabled,
+        difficultyCfg,
     });
 
     stateRef.current = {
@@ -232,10 +115,27 @@ export default function ShooterArena({
         wave,
         freezeUntil,
         soundEnabled,
+        difficultyCfg,
     };
 
-    const callbacksRef = useRef({ onMissWord, onRequestSpawn });
-    callbacksRef.current = { onMissWord, onRequestSpawn };
+    const callbacksRef = useRef({
+        onMissWord,
+        onRequestSpawn,
+        onLockWord,
+        onStart,
+        onRestart,
+        onTriggerEmp,
+        onTogglePause,
+    });
+    callbacksRef.current = {
+        onMissWord,
+        onRequestSpawn,
+        onLockWord,
+        onStart,
+        onRestart,
+        onTriggerEmp,
+        onTogglePause,
+    };
 
     const lockedWord = words.find((w) => w.id === activeWordId) || null;
     const muzzleColor = lockedWord
@@ -251,6 +151,70 @@ export default function ShooterArena({
             arr.splice(0, arr.length - MAX_PARTICLES);
         }
     };
+
+    const registerSlot = useCallback(
+        (id, el) => {
+            if (el) {
+                slotElsRef.current.set(id, el);
+                if (!el.dataset.posInit) {
+                    const pos = posRef.current.get(id);
+                    const y = pos ? pos.y : -5;
+                    const py = (y / 100) * sizeRef.current.h;
+                    el.style.transform = `translate3d(-50%, ${py.toFixed(1)}px, 0) translateY(-50%)`;
+                    el.dataset.posInit = "1";
+                }
+            } else {
+                slotElsRef.current.delete(id);
+            }
+        },
+        [posRef]
+    );
+
+    const registerCard = useCallback(
+        (id, el) => {
+            if (el) {
+                cardElsRef.current.set(id, el);
+                const pos = posRef.current.get(id);
+                if (pos && pos.y >= 68) {
+                    el.classList.add("is-danger");
+                }
+            } else {
+                cardElsRef.current.delete(id);
+            }
+        },
+        [posRef]
+    );
+
+    const handleLockWord = useCallback(
+        (id) => {
+            callbacksRef.current.onLockWord?.(id);
+            inputRef?.current?.focus();
+        },
+        [inputRef]
+    );
+
+    const handleStartClick = useCallback(() => {
+        playArcadeTone("start", stateRef.current.soundEnabled);
+        if (callbacksRef.current.onStart) callbacksRef.current.onStart();
+        else callbacksRef.current.onRestart?.();
+        setTimeout(() => inputRef?.current?.focus(), 0);
+    }, [inputRef]);
+
+    const handleRestartClick = useCallback(() => {
+        playArcadeTone("start", stateRef.current.soundEnabled);
+        callbacksRef.current.onRestart?.();
+        setTimeout(() => inputRef?.current?.focus(), 0);
+    }, [inputRef]);
+
+    const handleEmpClick = useCallback(() => {
+        callbacksRef.current.onTriggerEmp?.();
+        inputRef?.current?.focus();
+    }, [inputRef]);
+
+    const handlePauseClick = useCallback(() => {
+        callbacksRef.current.onTogglePause?.();
+        setTimeout(() => inputRef?.current?.focus(), 0);
+    }, [inputRef]);
 
     useEffect(() => {
         missedIdsRef.current.clear();
@@ -308,7 +272,7 @@ export default function ShooterArena({
 
     useEffect(() => {
         if (started && wave > prevWaveRef.current && !gameOver) {
-            const isBossWave = wave % 3 === 0;
+            const isBossWave = wave % difficultyCfg.bossEveryWaves === 0;
             setWaveBanner({ id: Date.now(), wave, isBoss: isBossWave });
             playArcadeTone(isBossWave ? "boss_wave" : "wave", soundEnabled);
             const t = setTimeout(() => setWaveBanner(null), 1900);
@@ -318,7 +282,7 @@ export default function ShooterArena({
         if (wave < prevWaveRef.current) {
             prevWaveRef.current = wave;
         }
-    }, [wave, started, gameOver, soundEnabled]);
+    }, [wave, started, gameOver, soundEnabled, difficultyCfg.bossEveryWaves]);
 
     useEffect(() => {
         if (!shakeSignal) return;
@@ -588,6 +552,7 @@ export default function ShooterArena({
 
             const { w, h } = sizeRef.current;
             const st = stateRef.current;
+            const cfg = st.difficultyCfg;
             const nowMs = Date.now();
             const activePlay = st.started && !st.paused && !st.gameOver;
             const frozen = activePlay && nowMs < st.freezeUntil;
@@ -675,8 +640,12 @@ export default function ShooterArena({
                 }
 
                 if (activePlay) {
-                    const maxCount = hasBoss ? 2 : Math.min(5, 2 + Math.floor(st.wave / 2));
-                    if (st.words.length < maxCount && topMostY > 24 && now - lastSpawnReqRef.current > 350) {
+                    const maxCount = getMaxActiveWords(cfg, st.wave, hasBoss);
+                    if (
+                        st.words.length < maxCount &&
+                        topMostY > cfg.minTopGapY &&
+                        now - lastSpawnReqRef.current > cfg.spawnCooldownMs
+                    ) {
                         lastSpawnReqRef.current = now;
                         callbacksRef.current.onRequestSpawn?.();
                     }
@@ -888,15 +857,8 @@ export default function ShooterArena({
         }
     }, [started, gameOver, paused, inputRef]);
 
-    const handleStartClick = () => {
-        playArcadeTone("start", soundEnabled);
-        if (onStart) onStart();
-        else onRestart?.();
-        setTimeout(() => inputRef?.current?.focus(), 0);
-    };
-
     const multiplier = 1 + Math.floor(combo / 10);
-    const chargePct = Math.min(100, Math.round((empProgress / 15) * 100));
+    const destroyedInWave = destroyedCount % WORDS_PER_WAVE;
 
     return (
         <div
@@ -941,76 +903,27 @@ export default function ShooterArena({
                 className={`shooter-shield-line ${isFrozen ? "frozen" : ""}`}
             />
 
-            <div className="shooter-hud" onClick={(e) => e.stopPropagation()}>
-                <div className="shooter-hud-group">
-                    <div style={{ display: "inline-flex", gap: 3 }}>
-                        {[0, 1, 2].map((idx) => (
-                            <span
-                                key={idx}
-                                className={`shooter-life ${idx < lives ? `active ${lives === 1 ? "critical" : ""}` : "empty"
-                                    }`}
-                            >
-                                <HeartIcon />
-                            </span>
-                        ))}
-                    </div>
-                    <span className="shooter-wave-badge">ԱԼԻՔ {wave}</span>
-                    {bestScore > 0 && (
-                        <span style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 600 }}>
-                            🏆 {bestScore}
-                        </span>
-                    )}
-                </div>
-
-                <div className="shooter-hud-group">
-                    <button
-                        type="button"
-                        className={`shooter-emp-btn ${empCharges > 0 ? "ready" : ""}`}
-                        disabled={empCharges <= 0 || !started || gameOver || paused}
-                        onClick={() => {
-                            onTriggerEmp?.();
-                            inputRef?.current?.focus();
-                        }}
-                        title="EMP սառեցում (Enter կամ Space)"
-                    >
-                        <span>❄️ EMP</span>
-                        <span className="shooter-emp-cells">
-                            {[0, 1, 2].map((idx) => (
-                                <span
-                                    key={idx}
-                                    className={`shooter-emp-cell ${idx < empCharges ? "filled" : ""}`}
-                                />
-                            ))}
-                        </span>
-                    </button>
-                    <div className="shooter-charge-track" title={`Հաջորդ EMP՝ ${empProgress}/15`}>
-                        <div className="shooter-charge-fill" style={{ width: `${chargePct}%` }} />
-                    </div>
-                </div>
-
-                <div className="shooter-hud-group">
-                    {combo >= 2 && (
-                        <span key={multiplier} className="shooter-combo-chip">
-                            🔥 {combo}x{multiplier > 1 ? ` · ×${multiplier}` : ""}
-                        </span>
-                    )}
-                    <span className="shooter-score">{score.toLocaleString()}</span>
-                    {started && !gameOver && (
-                        <button
-                            type="button"
-                            className="shooter-icon-btn"
-                            onClick={() => {
-                                onTogglePause?.();
-                                setTimeout(() => inputRef?.current?.focus(), 0);
-                            }}
-                            title="Դադար (Tab)"
-                            aria-label="Դադար"
-                        >
-                            {paused ? "▶" : "⏸"}
-                        </button>
-                    )}
-                </div>
-            </div>
+            <ShooterHud
+                lives={lives}
+                maxLives={difficultyCfg.lives}
+                wave={wave}
+                destroyedInWave={destroyedInWave}
+                wordsPerWave={WORDS_PER_WAVE}
+                difficultyCfg={difficultyCfg}
+                bestScore={bestScore}
+                empCharges={empCharges}
+                maxEmp={difficultyCfg.maxEmp}
+                empProgress={empProgress}
+                empPerCombo={difficultyCfg.empPerCombo}
+                combo={combo}
+                multiplier={multiplier}
+                score={score}
+                started={started}
+                paused={paused}
+                gameOver={gameOver}
+                onEmpClick={handleEmpClick}
+                onPauseClick={handlePauseClick}
+            />
 
             {waveBanner && (
                 <div
@@ -1041,83 +954,21 @@ export default function ShooterArena({
             )}
 
             {started &&
-                words.map((word) => {
-                    const isLocked = word.id === activeWordId;
-                    const kind = word.kind || "normal";
-                    const meta = KIND_META[kind];
-                    const livePos = posRef.current.get(word.id);
-                    const initY = livePos ? livePos.y : word.y;
-                    const initPy = (initY / 100) * sizeRef.current.h;
-                    const isDangerInit = initY >= 68;
-                    const typedPart = word.text.slice(0, word.typedCount);
-                    const nextLetter = word.text[word.typedCount] || "";
-                    const restPart = word.text.slice(word.typedCount + 1);
-                    const hpPct = Math.max(
-                        0,
-                        Math.round(((word.text.length - word.typedCount) / word.text.length) * 100)
-                    );
-
-                    return (
-                        <div
-                            key={word.id}
-                            ref={(el) => {
-                                if (el) slotElsRef.current.set(word.id, el);
-                                else slotElsRef.current.delete(word.id);
-                            }}
-                            className={`shooter-word-slot ${isLocked ? "is-locked" : ""}`}
-                            style={{
-                                left: `${word.x}%`,
-                                transform: `translate3d(-50%, ${initPy.toFixed(1)}px, 0) translateY(-50%)`,
-                            }}
-                        >
-                            <div
-                                ref={(el) => {
-                                    if (el) cardElsRef.current.set(word.id, el);
-                                    else cardElsRef.current.delete(word.id);
-                                }}
-                                className={[
-                                    "shooter-word",
-                                    kind !== "normal" ? `kind-${kind}` : "",
-                                    isLocked ? "is-locked" : "",
-                                    isDangerInit ? "is-danger" : "",
-                                    isFrozen ? "is-frozen" : "",
-                                ].join(" ")}
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onLockWord?.(word.id);
-                                    inputRef?.current?.focus();
-                                }}
-                            >
-                                {isLocked && (
-                                    <span className="shooter-reticle">
-                                        <i />
-                                        <i />
-                                        <i />
-                                        <i />
-                                    </span>
-                                )}
-
-                                {meta && <span className={`shooter-pod-tag ${kind}`}>{meta.badge}</span>}
-
-                                <span className="shooter-word-chars">
-                                    {typedPart && <span className="shooter-char-typed">{typedPart}</span>}
-                                    {nextLetter && (
-                                        <span className={isLocked ? "shooter-char-next" : "shooter-char-rest"}>
-                                            {nextLetter}
-                                        </span>
-                                    )}
-                                    {restPart && <span className="shooter-char-rest">{restPart}</span>}
-                                </span>
-
-                                {kind === "boss" && (
-                                    <div className="shooter-boss-hp">
-                                        <div className="shooter-boss-hp-fill" style={{ width: `${hpPct}%` }} />
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    );
-                })}
+                words.map((word) => (
+                    <ShooterWordPod
+                        key={word.id}
+                        wordId={word.id}
+                        text={word.text}
+                        typedCount={word.typedCount}
+                        kind={word.kind || "normal"}
+                        x={word.x}
+                        isLocked={word.id === activeWordId}
+                        isFrozen={isFrozen}
+                        onLock={handleLockWord}
+                        registerSlot={registerSlot}
+                        registerCard={registerCard}
+                    />
+                ))}
 
             <TurretShip shipRef={turretShipRef} muzzleColor={muzzleColor} />
 
@@ -1140,158 +991,29 @@ export default function ShooterArena({
                 )}
             </div>
 
-            {!started && !gameOver && (
-                <div className="shooter-overlay" onClick={(e) => e.stopPropagation()}>
-                    <div className="shooter-modal">
-                        <div>
-                            <div
-                                style={{
-                                    fontSize: 11,
-                                    fontWeight: 800,
-                                    letterSpacing: "0.2em",
-                                    color: "var(--accent)",
-                                    marginBottom: 4,
-                                }}
-                            >
-                                HELIOS ARCADE
-                            </div>
-                            <div style={{ fontSize: 24, fontWeight: 900, color: "#ffffff" }}>
-                                🔫 Կրակոց ռեժիմ
-                            </div>
-                        </div>
-
-                        <div className={`shooter-kb-notice ${lang === "en" ? "is-en" : "is-hy"}`}>
-                            <span className="shooter-kb-notice-icon">⌨️</span>
-                            <div>
-                                <div className="shooter-kb-notice-title">
-                                    {lang === "hy" ? "Ընտրված է ՀԱՅԵՐԵՆ" : "Ընտրված է ENGLISH"}
-                                </div>
-                                <div className="shooter-kb-notice-text">
-                                    {lang === "hy"
-                                        ? "Համոզվիր, որ ստեղնաշարը հայերեն լեզվով է։"
-                                        : "Համոզվիր, որ ստեղնաշարը անգլերեն (English) լեզվով է։"}
-                                </div>
-                                <div className="shooter-kb-notice-sub">
-                                    {lang === "hy" && phoneticInput
-                                        ? "Կամ կարող ես տպել լատինատառ՝ ֆոնետիկ բուֆերով։"
-                                        : "Լեզուն փոխելու համար՝ Alt + Shift կամ Win + Space"}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="shooter-legend">
-                            <span className="shooter-legend-chip">💚 +1 կյանք</span>
-                            <span className="shooter-legend-chip">❄️ +1 EMP</span>
-                            <span className="shooter-legend-chip">💣 պայթյուն</span>
-                            <span className="shooter-legend-chip">👑 բոսս (3-րդ ալիք)</span>
-                        </div>
-
-                        <button
-                            ref={startBtnRef}
-                            type="button"
-                            className="shooter-start-btn"
-                            onClick={handleStartClick}
-                        >
-                            ▶ Սկսել
-                        </button>
-                    </div>
-                </div>
-            )}
-
-            {paused && started && !gameOver && (
-                <div className="shooter-overlay" onClick={(e) => e.stopPropagation()}>
-                    <div className="shooter-modal">
-                        <div style={{ fontSize: 24, fontWeight: 900, color: "var(--accent)" }}>
-                            ⏸ ԴԱԴԱՐ
-                        </div>
-                        <div style={{ fontSize: 13, color: "var(--text-muted)" }}>
-                            Ալիք {wave} • Միավոր՝ {score.toLocaleString()} • Ստեղնաշար՝{" "}
-                            {lang === "hy" ? "ՀԱՅ" : "ENG"}
-                        </div>
-                        <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
-                            <button
-                                className="helios-btn active"
-                                onClick={() => {
-                                    onTogglePause?.();
-                                    setTimeout(() => inputRef?.current?.focus(), 0);
-                                }}
-                            >
-                                Շարունակել
-                            </button>
-                            <button className="helios-btn" onClick={onRestart}>
-                                Սկսել նորից
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {gameOver && (
-                <div className="shooter-overlay" onClick={(e) => e.stopPropagation()}>
-                    <div className="shooter-modal">
-                        <div
-                            style={{
-                                fontSize: 24,
-                                fontWeight: 900,
-                                color: isNewRecord ? "#fde68a" : "#fda4af",
-                            }}
-                        >
-                            {isNewRecord ? "🏆 ՆՈՐ ՌԵԿՈՐԴ!" : "💥 ՎԱՀԱՆԸ ՔԱՆԴՎԵՑ"}
-                        </div>
-
-                        <div className="shooter-stat-grid">
-                            <div className="shooter-stat-card">
-                                <span style={{ fontSize: 11, color: "var(--text-muted)" }}>Միավոր</span>
-                                <strong className="mono" style={{ fontSize: 22, color: "var(--accent)" }}>
-                                    {score.toLocaleString()}
-                                </strong>
-                                <span style={{ fontSize: 10.5, color: "var(--text-muted)" }}>
-                                    Լավագույն՝ {bestScore.toLocaleString()}
-                                </span>
-                            </div>
-
-                            <div className="shooter-stat-card">
-                                <span style={{ fontSize: 11, color: "var(--text-muted)" }}>Ալիք</span>
-                                <strong className="mono" style={{ fontSize: 22, color: "#38bdf8" }}>
-                                    {wave}
-                                </strong>
-                                <span style={{ fontSize: 10.5, color: "var(--text-muted)" }}>
-                                    Լավագույն՝ {bestWave}
-                                </span>
-                            </div>
-
-                            <div className="shooter-stat-card">
-                                <span style={{ fontSize: 11, color: "var(--text-muted)" }}>Ոչնչացված</span>
-                                <strong className="mono" style={{ fontSize: 22, color: "#34d399" }}>
-                                    {destroyedCount}
-                                </strong>
-                                <span style={{ fontSize: 10.5, color: "var(--text-muted)" }}>բառեր</span>
-                            </div>
-
-                            <div className="shooter-stat-card">
-                                <span style={{ fontSize: 11, color: "var(--text-muted)" }}>Անսխալ շարք</span>
-                                <strong className="mono" style={{ fontSize: 22, color: "#fde68a" }}>
-                                    {maxCombo}x
-                                </strong>
-                                <span style={{ fontSize: 10.5, color: "var(--text-muted)" }}>
-                                    առավելագույն կոմբո
-                                </span>
-                            </div>
-                        </div>
-
-                        <button
-                            className="shooter-start-btn"
-                            onClick={() => {
-                                playArcadeTone("start", soundEnabled);
-                                onRestart?.();
-                                setTimeout(() => inputRef?.current?.focus(), 0);
-                            }}
-                        >
-                            ↻ Խաղալ նորից
-                        </button>
-                    </div>
-                </div>
-            )}
+            <ShooterOverlay
+                started={started}
+                paused={paused}
+                gameOver={gameOver}
+                lang={lang}
+                phoneticInput={phoneticInput}
+                difficulty={difficulty}
+                difficultyCfg={difficultyCfg}
+                bestByDifficulty={bestByDifficulty}
+                wave={wave}
+                score={score}
+                bestScore={bestScore}
+                bestWave={bestWave}
+                destroyedCount={destroyedCount}
+                maxCombo={maxCombo}
+                isNewRecord={isNewRecord}
+                startBtnRef={startBtnRef}
+                onStart={handleStartClick}
+                onSelectDifficulty={onSelectDifficulty}
+                onQuickSwitchDifficulty={onQuickSwitchDifficulty}
+                onResume={handlePauseClick}
+                onRestart={handleRestartClick}
+            />
         </div>
     );
 }

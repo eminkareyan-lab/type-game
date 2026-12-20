@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import "./index.css";
+import { CHAR_TO_KEY, DIGRAPH_MAP, PHONETIC_MAP, TEXTS } from "./data/texts";
 import {
-  CHAR_TO_KEY,
-  DIGRAPH_MAP,
-  FALLING_WORDS,
-  PHONETIC_MAP,
-  TEXTS,
-} from "./data/texts";
+  WORDS_PER_WAVE,
+  chooseSpawnKind,
+  getDifficultyConfig,
+  getMaxActiveWords,
+  loadSavedDifficulty,
+  loadShooterBest,
+  makeEnemyWord,
+  saveDifficulty,
+  saveShooterBest,
+} from "./data/shooterConfig";
 import { THEMES } from "./data/themes";
 import { playKeySound } from "./utils/sound";
 import SettingsMenu from "./components/SettingsMenu";
@@ -16,121 +21,10 @@ import TypingStage from "./components/TypingStage";
 import ShooterArena from "./components/ShooterArena";
 import ResultModal from "./components/ResultModal";
 
-const WORDS_PER_WAVE = 10;
-
-const BOSS_WORDS = {
-  hy: [
-    "տիեզերանավ",
-    "աստղաբույլ",
-    "արեգակնային",
-    "ճառագայթում",
-    "լուսարձակում",
-    "հրավառություն",
-    "գալակտիկա",
-    "մոլորակային",
-    "կայծակնային",
-    "երկնաքարեր",
-    "հրթիռակայան",
-    "աստղադիտակ",
-  ],
-  en: [
-    "constellation",
-    "supernova",
-    "interstellar",
-    "hyperdrive",
-    "thunderbolt",
-    "singularity",
-    "luminosity",
-    "astrophysics",
-    "chronosphere",
-    "starbreaker",
-  ],
-};
-
 function pickText(lang, prevItem) {
   const list = TEXTS[lang];
   const candidates = list.filter((t) => t.text !== prevItem?.text);
   return candidates[Math.floor(Math.random() * candidates.length)] || list[0];
-}
-
-function makeEnemyWord(lang, wave, existing = [], forcedKind = null, posMap = null) {
-  const kind = forcedKind || "normal";
-  const basePool = FALLING_WORDS[lang] || FALLING_WORDS.en;
-  const used = new Set(existing.map((w) => w.text));
-
-  let pool = basePool;
-  if (kind === "boss") {
-    pool = BOSS_WORDS[lang] || BOSS_WORDS.en;
-  } else if (kind !== "normal") {
-    const shortWords = basePool.filter((w) => w.length >= 2 && w.length <= 5);
-    if (shortWords.length) pool = shortWords;
-  } else if (wave <= 2) {
-    const shortWords = basePool.filter((w) => w.length <= 5);
-    if (shortWords.length) pool = shortWords;
-  } else if (wave <= 4) {
-    const midWords = basePool.filter((w) => w.length <= 7);
-    if (midWords.length) pool = midWords;
-  }
-
-  const candidates = pool.filter((w) => !used.has(w));
-  const list = candidates.length ? candidates : pool;
-  const text = list[Math.floor(Math.random() * list.length)];
-
-  let x = kind === "boss" ? 50 : 16 + Math.random() * 68;
-  if (kind !== "boss") {
-    for (let attempt = 0; attempt < 5; attempt++) {
-      const candidateX = 16 + Math.random() * 68;
-      const crowded = existing.some((w) => {
-        const live = posMap?.get(w.id);
-        const ly = live ? live.y : w.y;
-        const lx = live ? live.x : w.x;
-        return ly < 28 && Math.abs(lx - candidateX) < 20;
-      });
-      if (!crowded) {
-        x = candidateX;
-        break;
-      }
-    }
-  }
-
-  const waveStep = Math.max(0, wave - 1);
-  const speed =
-    kind === "boss"
-      ? Math.min(0.18, 0.044 + waveStep * 0.005)
-      : kind !== "normal"
-        ? Math.min(0.32, 0.074 + waveStep * 0.01 + Math.random() * 0.006)
-        : Math.min(0.36, 0.082 + waveStep * 0.012 + Math.random() * 0.008);
-
-  return {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    text,
-    typedCount: 0,
-    x,
-    y: kind === "boss" ? 5 : -5,
-    speed,
-    kind,
-  };
-}
-
-function chooseSpawnKind(existing, wave, lives, empCharges) {
-  if (existing.some((w) => w.kind && w.kind !== "normal" && w.kind !== "boss")) {
-    return "normal";
-  }
-  if (Math.random() > 0.22) return "normal";
-  if (lives < 3 && Math.random() < 0.5) return "heal";
-  if (empCharges < 3 && Math.random() < 0.52) return "emp";
-  return "bomb";
-}
-
-function loadShooterBest() {
-  try {
-    return JSON.parse(
-      localStorage.getItem("helios_shooter_best") ||
-      '{"hy":{"score":0,"wave":1},"en":{"score":0,"wave":1}}'
-    );
-  } catch {
-    return { hy: { score: 0, wave: 1 }, en: { score: 0, wave: 1 } };
-  }
 }
 
 export default function App() {
@@ -163,9 +57,15 @@ export default function App() {
     }
   });
 
+  const [shooterDifficulty, setShooterDifficulty] = useState(loadSavedDifficulty);
+  const difficultyCfg = useMemo(
+    () => getDifficultyConfig(shooterDifficulty),
+    [shooterDifficulty]
+  );
+
   const [enemies, setEnemies] = useState([]);
   const [lockedWordId, setLockedWordId] = useState(null);
-  const [lives, setLives] = useState(3);
+  const [lives, setLives] = useState(() => getDifficultyConfig(loadSavedDifficulty()).lives);
   const [score, setScore] = useState(0);
   const [wave, setWave] = useState(1);
   const [shooterStarted, setShooterStarted] = useState(false);
@@ -182,7 +82,9 @@ export default function App() {
   const [bombSignal, setBombSignal] = useState(null);
   const [pickupSignal, setPickupSignal] = useState(null);
   const [shakeSignal, setShakeSignal] = useState(0);
-  const [empCharges, setEmpCharges] = useState(1);
+  const [empCharges, setEmpCharges] = useState(
+    () => getDifficultyConfig(loadSavedDifficulty()).startEmp
+  );
   const [freezeUntil, setFreezeUntil] = useState(0);
   const [isFrozen, setIsFrozen] = useState(false);
   const [empSignal, setEmpSignal] = useState(0);
@@ -274,12 +176,26 @@ export default function App() {
   }, [finished, startedAt, cpm, lang, combo, soundEnabled]);
 
   useEffect(() => {
-    if (gameplayMode !== "shooter" || !shooterStarted || shooterOver || wave % 3 !== 0) return;
+    if (
+      gameplayMode !== "shooter" ||
+      !shooterStarted ||
+      shooterOver ||
+      wave % difficultyCfg.bossEveryWaves !== 0
+    ) {
+      return;
+    }
     if (lastBossWaveRef.current >= wave) return;
     lastBossWaveRef.current = wave;
     setEnemies((prev) => {
       if (prev.some((w) => w.kind === "boss")) return prev;
-      const boss = makeEnemyWord(lang, wave, prev, "boss", enemyPosRef.current);
+      const boss = makeEnemyWord(
+        lang,
+        wave,
+        prev,
+        "boss",
+        enemyPosRef.current,
+        shooterDifficulty
+      );
       enemyPosRef.current.set(boss.id, {
         x: boss.x,
         y: boss.y,
@@ -288,14 +204,25 @@ export default function App() {
       });
       return [...prev, boss];
     });
-  }, [gameplayMode, shooterStarted, shooterOver, wave, lang]);
+  }, [
+    gameplayMode,
+    shooterStarted,
+    shooterOver,
+    wave,
+    lang,
+    shooterDifficulty,
+    difficultyCfg.bossEveryWaves,
+  ]);
 
-  const setupShooterRound = useCallback((nextLang, autoStart) => {
+  const setupShooterRound = useCallback((nextLang, nextDiff, autoStart) => {
+    const cfg = getDifficultyConfig(nextDiff);
+    saveDifficulty(nextDiff);
     enemyPosRef.current.clear();
     freezeRemainRef.current = 0;
     setGameplayMode("shooter");
     setLang(nextLang);
-    setLives(3);
+    setShooterDifficulty(cfg.id);
+    setLives(cfg.lives);
     setScore(0);
     setWave(1);
     setCombo(0);
@@ -307,7 +234,7 @@ export default function App() {
     setShooterStarted(autoStart);
     setShooterRoundId((n) => n + 1);
     setLockedWordId(null);
-    setEmpCharges(1);
+    setEmpCharges(cfg.startEmp);
     setFreezeUntil(0);
     setIsFrozen(false);
     setKbWarning("");
@@ -319,7 +246,10 @@ export default function App() {
     lastBossWaveRef.current = 0;
     pendingRef.current = { char: "", at: 0 };
 
-    const first = { ...makeEnemyWord(nextLang, 1, [], "normal"), y: 10 };
+    const first = {
+      ...makeEnemyWord(nextLang, 1, [], "normal", null, cfg.id),
+      y: 10,
+    };
     enemyPosRef.current.set(first.id, {
       x: first.x,
       y: first.y,
@@ -333,13 +263,23 @@ export default function App() {
   }, []);
 
   const openShooter = useCallback(
-    (nextLang = lang) => setupShooterRound(nextLang, false),
+    (nextLang = lang) => setupShooterRound(nextLang, shooterDifficulty, false),
+    [lang, shooterDifficulty, setupShooterRound]
+  );
+
+  const handleSelectDifficulty = useCallback(
+    (nextDiff) => setupShooterRound(lang, nextDiff, false),
+    [lang, setupShooterRound]
+  );
+
+  const handleQuickSwitchDifficulty = useCallback(
+    (nextDiff) => setupShooterRound(lang, nextDiff, true),
     [lang, setupShooterRound]
   );
 
   const restartShooterNow = useCallback(
-    () => setupShooterRound(lang, true),
-    [lang, setupShooterRound]
+    () => setupShooterRound(lang, shooterDifficulty, true),
+    [lang, shooterDifficulty, setupShooterRound]
   );
 
   const beginShooterPlay = useCallback(() => {
@@ -364,10 +304,18 @@ export default function App() {
   const triggerEmp = useCallback(() => {
     if (empCharges <= 0 || !shooterStarted || shooterOver || shooterPaused) return;
     setEmpCharges((c) => c - 1);
-    setFreezeUntil(Date.now() + 4000);
+    setFreezeUntil(Date.now() + difficultyCfg.freezeMs);
     setEmpSignal((n) => n + 1);
     playKeySound("emp", combo, soundEnabled);
-  }, [empCharges, shooterStarted, shooterOver, shooterPaused, combo, soundEnabled]);
+  }, [
+    empCharges,
+    shooterStarted,
+    shooterOver,
+    shooterPaused,
+    combo,
+    soundEnabled,
+    difficultyCfg.freezeMs,
+  ]);
 
   function resetRound({ nextLang = lang, nextMode = mode, sameText = false } = {}) {
     setLang(nextLang);
@@ -451,21 +399,25 @@ export default function App() {
   }
 
   function saveShooterProgress(nextScore, nextWave) {
-    const currentBest = bestShooter[lang] || { score: 0, wave: 1 };
+    const diffBucket = bestShooter[shooterDifficulty] || {};
+    const currentBest = diffBucket[lang] || { score: 0, wave: 1 };
     const beatScore = nextScore > currentBest.score;
     const beatWave = nextWave > currentBest.wave;
     if (!beatScore && !beatWave) return;
 
     const updated = {
       ...bestShooter,
-      [lang]: {
-        score: Math.max(currentBest.score, nextScore),
-        wave: Math.max(currentBest.wave, nextWave),
+      [shooterDifficulty]: {
+        ...diffBucket,
+        [lang]: {
+          score: Math.max(currentBest.score, nextScore),
+          wave: Math.max(currentBest.wave, nextWave),
+        },
       },
     };
     setBestShooter(updated);
     if (beatScore) setShooterNewRecord(true);
-    localStorage.setItem("helios_shooter_best", JSON.stringify(updated));
+    saveShooterBest(updated);
   }
 
   function handleDestroyEnemy(targetWord, nextCombo, empBonusFromMilestone) {
@@ -474,14 +426,18 @@ export default function App() {
     const kind = targetWord.kind || "normal";
     const targetPos = enemyPosRef.current.get(targetWord.id) || targetWord;
 
-    let gained =
-      targetWord.text.length * (kind === "boss" ? 25 : kind === "normal" ? 10 : 15) * mult;
+    let gained = Math.round(
+      targetWord.text.length *
+      (kind === "boss" ? 25 : kind === "normal" ? 10 : 15) *
+      mult *
+      difficultyCfg.scoreMult
+    );
     let cleared = [];
     let empDelta = empBonusFromMilestone;
 
     if (kind === "heal") {
-      if (lives < 3) {
-        setLives((l) => Math.min(3, l + 1));
+      if (lives < difficultyCfg.lives) {
+        setLives((l) => Math.min(difficultyCfg.lives, l + 1));
         setPickupSignal({
           type: "heal",
           x: targetPos.x,
@@ -490,17 +446,18 @@ export default function App() {
           t: nowMs,
         });
       } else {
-        gained += 150;
+        const healBonus = Math.round(150 * difficultyCfg.scoreMult);
+        gained += healBonus;
         setPickupSignal({
           type: "heal",
           x: targetPos.x,
           y: targetPos.y,
-          text: "+150 ԲՈՆՈՒՍ",
+          text: `+${healBonus} ԲՈՆՈՒՍ`,
           t: nowMs,
         });
       }
     } else if (kind === "emp") {
-      if (empCharges + empDelta < 3) {
+      if (empCharges + empDelta < difficultyCfg.maxEmp) {
         empDelta += 1;
         setPickupSignal({
           type: "emp",
@@ -510,8 +467,8 @@ export default function App() {
           t: nowMs,
         });
       } else {
-        gained += 100;
-        setFreezeUntil(nowMs + 3500);
+        gained += Math.round(100 * difficultyCfg.scoreMult);
+        setFreezeUntil(nowMs + Math.round(difficultyCfg.freezeMs * 0.85));
         setPickupSignal({
           type: "emp",
           x: targetPos.x,
@@ -526,9 +483,11 @@ export default function App() {
         const posY = enemyPosRef.current.get(w.id)?.y ?? w.y;
         return posY >= 0;
       });
-      const collateralPts = cleared.reduce(
-        (sum, w) => sum + w.text.length * (w.kind === "boss" ? 18 : 8) * mult,
-        0
+      const collateralPts = Math.round(
+        cleared.reduce(
+          (sum, w) => sum + w.text.length * (w.kind === "boss" ? 18 : 8) * mult,
+          0
+        ) * difficultyCfg.scoreMult
       );
       gained += collateralPts;
       setBombSignal({
@@ -545,7 +504,7 @@ export default function App() {
     }
 
     if (empDelta > 0) {
-      setEmpCharges((c) => Math.min(3, c + empDelta));
+      setEmpCharges((c) => Math.min(difficultyCfg.maxEmp, c + empDelta));
     }
 
     const clearedIds = new Set(cleared.map((w) => w.id));
@@ -565,7 +524,14 @@ export default function App() {
     if (remaining.length) {
       setEnemies(remaining);
     } else {
-      const replacement = makeEnemyWord(lang, nextWave, [], "normal", enemyPosRef.current);
+      const replacement = makeEnemyWord(
+        lang,
+        nextWave,
+        [],
+        "normal",
+        enemyPosRef.current,
+        shooterDifficulty
+      );
       enemyPosRef.current.set(replacement.id, {
         x: replacement.x,
         y: replacement.y,
@@ -607,7 +573,7 @@ export default function App() {
     }
 
     const calcMilestoneEmp = (nextCombo) => {
-      const milestone = Math.floor(nextCombo / 15);
+      const milestone = Math.floor(nextCombo / difficultyCfg.empPerCombo);
       if (milestone > lastEmpMilestoneRef.current) {
         lastEmpMilestoneRef.current = milestone;
         return 1;
@@ -629,7 +595,9 @@ export default function App() {
         if (lockedEnemy.typedCount + 1 >= lockedEnemy.text.length) {
           handleDestroyEnemy(lockedEnemy, nextCombo, empBonus);
         } else {
-          if (empBonus > 0) setEmpCharges((c) => Math.min(3, c + empBonus));
+          if (empBonus > 0) {
+            setEmpCharges((c) => Math.min(difficultyCfg.maxEmp, c + empBonus));
+          }
           const pos = enemyPosRef.current.get(lockedEnemy.id) || lockedEnemy;
           setHitSignal({
             wordId: lockedEnemy.id,
@@ -674,7 +642,9 @@ export default function App() {
       if (targetWord.text.length === 1) {
         handleDestroyEnemy(targetWord, nextCombo, empBonus);
       } else {
-        if (empBonus > 0) setEmpCharges((c) => Math.min(3, c + empBonus));
+        if (empBonus > 0) {
+          setEmpCharges((c) => Math.min(difficultyCfg.maxEmp, c + empBonus));
+        }
         setLockedWordId(targetWord.id);
         const pos = enemyPosRef.current.get(targetWord.id) || targetWord;
         setHitSignal({
@@ -700,10 +670,17 @@ export default function App() {
     if (!shooterStarted || shooterPaused || shooterOver) return;
     setEnemies((prev) => {
       const hasBoss = prev.some((w) => w.kind === "boss");
-      const maxCount = hasBoss ? 2 : Math.min(5, 2 + Math.floor(wave / 2));
+      const maxCount = getMaxActiveWords(difficultyCfg, wave, hasBoss);
       if (prev.length >= maxCount) return prev;
-      const nextKind = chooseSpawnKind(prev, wave, lives, empCharges);
-      const nextWord = makeEnemyWord(lang, wave, prev, nextKind, enemyPosRef.current);
+      const nextKind = chooseSpawnKind(prev, wave, lives, empCharges, shooterDifficulty);
+      const nextWord = makeEnemyWord(
+        lang,
+        wave,
+        prev,
+        nextKind,
+        enemyPosRef.current,
+        shooterDifficulty
+      );
       enemyPosRef.current.set(nextWord.id, {
         x: nextWord.x,
         y: nextWord.y,
@@ -712,7 +689,17 @@ export default function App() {
       });
       return [...prev, nextWord];
     });
-  }, [lang, wave, lives, empCharges, shooterStarted, shooterPaused, shooterOver]);
+  }, [
+    lang,
+    wave,
+    lives,
+    empCharges,
+    shooterStarted,
+    shooterPaused,
+    shooterOver,
+    shooterDifficulty,
+    difficultyCfg,
+  ]);
 
   const handleMissWord = useCallback(
     (wordId) => {
@@ -732,6 +719,11 @@ export default function App() {
     [soundEnabled]
   );
 
+  const handleLockWord = useCallback((id) => {
+    setLockedWordId(id);
+    pendingRef.current = { char: "", at: 0 };
+  }, []);
+
   function handleKeyDown(e) {
     if (gameplayMode === "classic" && e.key === "Enter") {
       e.preventDefault();
@@ -739,7 +731,7 @@ export default function App() {
       return;
     }
     if (gameplayMode === "shooter") {
-      if (!shooterStarted) return;
+      if (!shooterStarted || shooterOver) return;
       if (e.key === "Escape") {
         e.preventDefault();
         setLockedWordId(null);
@@ -767,7 +759,10 @@ export default function App() {
     else submitShooterChar(ch);
   }
 
-  const currentShooterBest = bestShooter[lang] || { score: 0, wave: 1 };
+  const currentShooterBest = bestShooter[shooterDifficulty]?.[lang] || {
+    score: 0,
+    wave: 1,
+  };
 
   return (
     <main className="helios-shell" style={activeTheme.vars}>
@@ -880,6 +875,8 @@ export default function App() {
             enemyPosRef={enemyPosRef}
             roundId={shooterRoundId}
             lang={lang}
+            difficulty={shooterDifficulty}
+            bestByDifficulty={bestShooter}
             phoneticInput={phoneticInput}
             themeId={themeId}
             activeWordId={lockedWordId}
@@ -893,7 +890,7 @@ export default function App() {
             bestWave={currentShooterBest.wave}
             isNewRecord={shooterNewRecord}
             empCharges={empCharges}
-            empProgress={combo % 15}
+            empProgress={combo % difficultyCfg.empPerCombo}
             isFrozen={isFrozen}
             freezeUntil={freezeUntil}
             started={shooterStarted}
@@ -907,12 +904,11 @@ export default function App() {
             shakeSignal={shakeSignal}
             empSignal={empSignal}
             onStart={beginShooterPlay}
+            onSelectDifficulty={handleSelectDifficulty}
+            onQuickSwitchDifficulty={handleQuickSwitchDifficulty}
             onTriggerEmp={triggerEmp}
             onTogglePause={toggleShooterPause}
-            onLockWord={(id) => {
-              setLockedWordId(id);
-              pendingRef.current = { char: "", at: 0 };
-            }}
+            onLockWord={handleLockWord}
             inputRef={inputRef}
             onKeyDown={handleKeyDown}
             onChange={handleChange}
